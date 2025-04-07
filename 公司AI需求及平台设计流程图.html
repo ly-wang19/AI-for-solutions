@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公司AI需求及平台设计流程图</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .flowchart {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .step {
+            width: 23%;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .step-content {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .arrow {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: #f9f9f9;
+            border-top: 2px solid #3498db;
+            border-right: 2px solid #3498db;
+            transform: translateY(-50%) rotate(45deg);
+        }
+        .input-output {
+            margin: 10px 0;
+            padding: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+        }
+        .highlight {
+            background-color: #f1c40f;
+            color: #333;
+        }
+        .model-list, .output-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .model-item, .output-item {
+            padding: 5px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+        @media (max-width: 768px) {
+            .step {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            .arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>公司AI需求及平台设计流程图</h1>
+        <h2>实现最终效果一句话：根据一个公司名称，生成这个公司AI提质增效的平台，及汇报项目文档及PPT。</h2>
+        <div class="flowchart">
+             <!-- 第一步：公开公司信息汇总 -->
+            <div class="step">
+                <div class="step-title">1、公司需求信息搜集</div>
+                <div class="input-output">
+                    <strong>输入：公司名称（如XX公司）</strong>
+                    <ul>
+                        <li>输入：搜索引擎API_KEY</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：调用各种搜索引擎，收集公司信息</p>
+                    <div class="model-list">
+                        <div class="model-item">百度</div>
+                        <div class="model-item">谷歌</div>
+                        <div class="model-item">必应</div>
+                    </div>
+
+                </div>
+                <div class="input-output">
+                    <strong>输出：搜索内容集合</strong>
+                    <ul>
+                        <li>搜索引擎汇总取去重(每个搜索引擎的前20网页结果，去重集合内容)</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <!-- 第二步：大模型总结汇总知识库 -->·
+            <div class="step">
+                <div class="step-title">2、大模型总结汇总知识库</div>
+                <div class="input-output">
+                    <strong>输入：搜索内容集合</strong>
+                    <ul>
+                        <li>输入：大模型API_KEY</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：提供给各种模型</p>
+                    <div class="model-list">
+                        <div class="model-item">通义千问</div>
+                        <div class="model-item">豆包</div>
+                        <div class="model-item">DeepSeek</div>
+                        <div class="model-item">Kimi</div>
+                        <div class="model-item">...</div>
+                    </div>
+
+                </div>
+                <div class="input-output">
+                    <strong>输出：外部汇总知识库</strong>
+                    <ul>
+                        <li>大模型总结汇总知识库</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+            <!-- 第三步：公司信息汇总 -->
+            <div class="step">
+                <div class="step-title">3.公司内外部信息汇总</div>
+                <div class="input-output">
+                    <strong>输入：</strong>
+                    <ul>
+                        <li>外部汇总知识库</li>
+                        <li>私有资料</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：上传私有资料，汇总知识库</p>
+                </div>
+                <div class="input-output">
+                    <strong>输出：</strong>
+                    <ul>
+                        <li>公司信息汇总（重点：数字化及AI痛点需求等）</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 第四步：提炼AI需求，交付需求设计文档 -->
+            <div class="step">
+                <div class="step-title">4. 提炼AI需求</div>
+                <div class="input-output">
+                    <strong>输入：</strong>
+                    <ul>
+                        <li>公司信息汇总（重点：数字化及AI痛点需求等）</li>
+                        <li>适合的AI模型列表（API）</li>
+                        <li>AI提质增效思路<li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：AI需求提炼，+AI优化思路（人员提供的AI提质增效思路）</p>
+                </div>
+                <div class="input-output">
+                    <strong>输出：AI需求文档</strong>
+                    <ul>
+                        <li>提炼AI需求文档，能交付给开发团队直接开发</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 第五步：数据收集与处理 -->
+            <div class="step">
+                <div class="step-title">5. 数据收集与处理</div>
+                <div class="input-output">
+                    <strong>输入：</strong>
+                    <ul>
+                        <li>AI需求文档</li>
+                        <li>大模型API</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：在网上搜集公司数据，或造模拟数据。务必真实。</p>
+                    <p>数据收集标准：</p>
+                    <ul>
+                        <li>图表、文本</li>
+                        <li>结构化与非结构化</li>
+                    </ul>
+                </div>
+                <div class="input-output">
+                    <strong>输出：数据</strong>
+                    <ul>
+                        <li>网页展示的文字稿</li>
+                        <li>数据库</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 第六步：UI设计 -->
+            <div class="step">
+                <div class="step-title">6. UI设计</div>
+                <div class="input-output">
+                    <strong>输入：</strong>
+                    <ul>
+                        <li>AI需求文档</li>
+                        <li>大模型API</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：UI设计（美观一次到位）</p>
+                </div>
+                <div class="input-output">
+                    <strong>输出：UI设计稿</strong>
+                    <ul>
+                        <li>能提供给前端开发人员</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 第七步：利用windsurf构建AI平台 -->
+            <div class="step">
+                <div class="step-title">7. 构建AI平台</div>
+                <div class="input-output">
+                    <strong>输入：</strong>
+                    <ul>
+                        <li>UI设计稿</li>
+                        <li>数据</li>
+                        <li>AI需求文档</li>
+                        <li>大模型API</li>
+                        <li>windsurf</li>
+                        <li>配置文件</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：利用windsurf构建AI平台，生成前端、后端代码，配置文件</p>
+                    <p>前端</p>
+                    <p>后端</p>
+                    <p>填充配置文件：</p>
+                    <ul>
+                        <li>大模型填充API key</li>
+                        <li>GitHub</li>
+                        <li>render</li>
+                    </ul>
+                </div>
+                <div class="input-output">
+                    <strong>输出：</strong>
+                    <ul>
+                        <li>完整的AI平台</li>
+                    </ul>
+                </div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 第8步：交付最终结果 -->
+            <div class="step">
+                <div class="step-title">8. 输出结果</div>
+                <div class="input-output">
+                    <strong>输入：</strong>
+                    <ul>
+                        <li>完整的AI平台</li>
+                        <li>大模型</li>
+                        <li>AI需求文档</li>
+                    </ul>
+                </div>
+                <div class="step-content">
+                    <p>功能：交付最终结果、能运行的网站、能描述完整项目的项目文档、能向董事长汇报的PPT文档</p>
+                </div>
+                <div class="input-output">
+                    <strong>输出：</strong>
+                    <div class="output-list">
+                        <div class="output-item">1. AI平台</div>
+                        <div class="output-item">2. 项目文档、代码</div>
+                        <div class="output-item">3. 汇报PPT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

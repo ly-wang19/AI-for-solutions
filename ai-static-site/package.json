@@ -1,0 +1,11 @@
+{
+  "name": "ai-solution-static",
+  "version": "1.0.0",
+  "description": "AI Solution Platform Static Site",
+  "scripts": {
+    "start": "serve ."
+  },
+  "dependencies": {
+    "serve": "^14.2.1"
+  }
+}

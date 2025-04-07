@@ -1,0 +1,208 @@
+import { Router } from 'express';
+import { ExportService } from '../services/ExportService';
+import { CompanyService } from '../services/CompanyService';
+import { AIRecommendationService } from '../services/AIRecommendationService';
+import { Company } from '../entities/Company';
+import { AIRecommendation } from '../entities/AIRecommendation';
+import { v4 as uuidv4 } from 'uuid';
+
+export const exportRouter = Router();
+const exportService = new ExportService();
+const companyService = new CompanyService();
+const recommendationService = new AIRecommendationService();
+
+// GET路由处理程序
+exportRouter.get('/word', async (req, res) => {
+    try {
+        const { companyName } = req.query;
+        if (!companyName) {
+            return res.status(400).json({ error: '缺少公司名称参数' });
+        }
+
+        const company = await companyService.getCompanyByName(companyName as string);
+        if (!company) {
+            return res.status(404).json({ error: '未找到公司' });
+        }
+
+        const recommendations = await recommendationService.getRecommendations(companyName as string);
+        await exportService.exportToWord(company, recommendations, res);
+    } catch (error) {
+        console.error('导出Word失败:', error);
+        res.status(500).json({ error: '导出Word失败' });
+    }
+});
+
+exportRouter.get('/ppt', async (req, res) => {
+    try {
+        const { companyName } = req.query;
+        if (!companyName) {
+            return res.status(400).json({ error: '缺少公司名称参数' });
+        }
+
+        const company = await companyService.getCompanyByName(companyName as string);
+        if (!company) {
+            return res.status(404).json({ error: '未找到公司' });
+        }
+
+        const recommendations = await recommendationService.getRecommendations(companyName as string);
+        await exportService.exportToPPT(company, recommendations, res);
+    } catch (error) {
+        console.error('导出PPT失败:', error);
+        res.status(500).json({ error: '导出PPT失败' });
+    }
+});
+
+// POST路由处理程序
+exportRouter.post('/word', async (req, res) => {
+    try {
+        console.log('收到Word导出请求:', JSON.stringify(req.body, null, 2));
+        const { company: companyData, recommendations: recommendationsData } = req.body;
+
+        if (!companyData) {
+            console.error('缺少公司信息');
+            return res.status(400).json({ error: '缺少公司信息' });
+        }
+
+        // 验证公司必需字段
+        const requiredFields = ['name', 'founder', 'executives'];
+        const missingFields = requiredFields.filter(field => !companyData[field]);
+        if (missingFields.length > 0) {
+            console.error('公司数据缺少必需字段:', missingFields);
+            return res.status(400).json({ error: `公司数据缺少必需字段: ${missingFields.join(', ')}` });
+        }
+
+        // 验证创始人信息
+        if (!companyData.founder.name || !Array.isArray(companyData.founder.views)) {
+            console.error('创始人信息不完整');
+            return res.status(400).json({ error: '创始人信息不完整' });
+        }
+
+        // 验证高管信息
+        if (!Array.isArray(companyData.executives) || companyData.executives.length === 0) {
+            console.error('缺少高管信息');
+            return res.status(400).json({ error: '缺少高管信息' });
+        }
+
+        // 验证推荐方案
+        if (!Array.isArray(recommendationsData) || recommendationsData.length === 0) {
+            console.error('缺少推荐方案数据');
+            return res.status(400).json({ error: '缺少推荐方案数据' });
+        }
+
+        // 构建公司对象
+        const company = new Company();
+        Object.assign(company, companyData);
+
+        // 构建推荐方案对象
+        const recommendations = recommendationsData.map(recData => {
+            const rec = new AIRecommendation();
+            const id = uuidv4(); // 生成唯一ID
+            Object.assign(rec, {
+                ...recData,
+                id,
+                recommendationId: `REC-${id.slice(0, 8)}`,
+                predictedImpact: {
+                    efficiency: 0,
+                    costReduction: 0,
+                    roiMonths: 0
+                },
+                confidence: 1,
+                company
+            });
+            return rec;
+        });
+
+        console.log('开始导出Word文档...');
+        console.log('公司信息:', JSON.stringify(company, null, 2));
+        console.log('推荐方案:', JSON.stringify(recommendations, null, 2));
+        
+        await exportService.exportToWord(company, recommendations, res);
+    } catch (error: any) {
+        console.error('Word导出失败:', error);
+        console.error('错误堆栈:', error.stack);
+        if (!res.headersSent) {
+            res.status(500).json({ 
+                error: 'Word导出失败',
+                message: error.message,
+                stack: error.stack
+            });
+        }
+    }
+});
+
+exportRouter.post('/ppt', async (req, res) => {
+    try {
+        console.log('收到PPT导出请求:', JSON.stringify(req.body, null, 2));
+        const { company: companyData, recommendations: recommendationsData } = req.body;
+
+        if (!companyData) {
+            console.error('缺少公司信息');
+            return res.status(400).json({ error: '缺少公司信息' });
+        }
+
+        // 验证公司必需字段
+        const requiredFields = ['name', 'founder', 'executives'];
+        const missingFields = requiredFields.filter(field => !companyData[field]);
+        if (missingFields.length > 0) {
+            console.error('公司数据缺少必需字段:', missingFields);
+            return res.status(400).json({ error: `公司数据缺少必需字段: ${missingFields.join(', ')}` });
+        }
+
+        // 验证创始人信息
+        if (!companyData.founder.name || !Array.isArray(companyData.founder.views)) {
+            console.error('创始人信息不完整');
+            return res.status(400).json({ error: '创始人信息不完整' });
+        }
+
+        // 验证高管信息
+        if (!Array.isArray(companyData.executives) || companyData.executives.length === 0) {
+            console.error('缺少高管信息');
+            return res.status(400).json({ error: '缺少高管信息' });
+        }
+
+        // 验证推荐方案
+        if (!Array.isArray(recommendationsData) || recommendationsData.length === 0) {
+            console.error('缺少推荐方案数据');
+            return res.status(400).json({ error: '缺少推荐方案数据' });
+        }
+
+        // 构建公司对象
+        const company = new Company();
+        Object.assign(company, companyData);
+
+        // 构建推荐方案对象
+        const recommendations = recommendationsData.map(recData => {
+            const rec = new AIRecommendation();
+            const id = uuidv4(); // 生成唯一ID
+            Object.assign(rec, {
+                ...recData,
+                id,
+                recommendationId: `REC-${id.slice(0, 8)}`,
+                predictedImpact: {
+                    efficiency: 0,
+                    costReduction: 0,
+                    roiMonths: 0
+                },
+                confidence: 1,
+                company
+            });
+            return rec;
+        });
+
+        console.log('开始导出PPT...');
+        console.log('公司信息:', JSON.stringify(company, null, 2));
+        console.log('推荐方案:', JSON.stringify(recommendations, null, 2));
+        
+        await exportService.exportToPPT(company, recommendations, res);
+    } catch (error: any) {
+        console.error('PPT导出失败:', error);
+        console.error('错误堆栈:', error.stack);
+        if (!res.headersSent) {
+            res.status(500).json({ 
+                error: 'PPT导出失败',
+                message: error.message,
+                stack: error.stack
+            });
+        }
+    }
+}); 
