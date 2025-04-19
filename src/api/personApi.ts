@@ -521,9 +521,14 @@ ${index + 1}. ${result.title || '未知标题'}
       // 搜索人物照片
       console.log('搜索人物照片...');
       const photoSearchResponse = await axios.post(
-        SERPER_API_URL + '/images',
-        { q: `${name} 照片`, gl: 'cn', hl: 'zh-cn', searchType: 'images', num: 5 },
-        { headers: { 'X-API-KEY': SERPER_API_KEY } }
+        `${BACKEND_API_URL}/api/scraper/serper`,
+        { 
+          q: `${name} 照片`, 
+          gl: 'cn', 
+          hl: 'zh-cn', 
+          searchType: 'images', 
+          num: 5 
+        }
       );
       
       const photoUrl = photoSearchResponse.data.images?.[0]?.imageUrl || '';
@@ -635,7 +640,7 @@ ${index + 1}. ${result.title || '未知标题'}
         const batch = keywords.slice(i, i + batchSize);
         const batchPromises = batch.map(keyword => 
           axios.post(
-            SERPER_API_URL,
+            `${BACKEND_API_URL}/api/scraper/serper`,
             {
               q: `${keyword}`,
               gl: 'cn',
@@ -643,10 +648,6 @@ ${index + 1}. ${result.title || '未知标题'}
               num: 5,
             },
             {
-              headers: {
-                'X-API-KEY': SERPER_API_KEY,
-                'Content-Type': 'application/json',
-              },
               timeout: 30000 // 保持30秒超时
             }
           ).catch(error => {

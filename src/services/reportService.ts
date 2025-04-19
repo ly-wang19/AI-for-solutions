@@ -7,6 +7,7 @@ const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || '';
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 const SERPER_API_KEY = import.meta.env.VITE_SERPER_API_KEY || '';
 const SERPER_API_URL = 'https://google.serper.dev/search';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 // 报告类型定义
 export interface ReportTemplate {
@@ -382,30 +383,49 @@ export class ReportService {
   // 获取行业搜索数据
   public async getIndustrySearchData(industry: string, keywords: string[]): Promise<any> {
     try {
-      // 执行多个查询获取更全面的数据
-      const searchPromises = keywords.map(keyword => 
-        axios.post(
-          SERPER_API_URL,
+      // 使用后端代理API而不是直接调用Serper
+      const searchPromises = keywords.map(keyword => {
+        const query = industry + ' ' + keyword;
+        console.log(`通过后端代理搜索: ${query}`);
+        
+        // 使用后端代理API
+        return axios.post(
+          `${API_BASE_URL}/api/scraper/serper`,
           {
-            q:  industry + ' ' + keyword,
+            q: query,
             gl: 'cn',
             hl: 'zh-cn',
-            num: 5, // 限制每个查询的结果数
+            num: 5
           },
           {
-            headers: {
-              'X-API-KEY': SERPER_API_KEY,
-              'Content-Type': 'application/json',
-            },
+            timeout: 15000 // 增加超时时间
           }
         ).catch(error => {
           console.error(`搜索"${keyword}"失败:`, error);
-          return { data: { organic: [] } };
-        })
-      );
+          // 如果后端代理失败，尝试使用备选搜索API
+          return axios.get(`${API_BASE_URL}/api/scraper/search?q=${encodeURIComponent(query)}`)
+            .then(response => {
+              // 将备选API的结果转换成Serper格式
+              return {
+                data: {
+                  organic: response.data.results.map((item: any) => ({
+                    title: item.title,
+                    link: item.link,
+                    snippet: item.snippet
+                  }))
+                }
+              };
+            })
+            .catch(backupError => {
+              console.error(`备选搜索"${keyword}"也失败:`, backupError);
+              return { data: { organic: [] } };
+            });
+        });
+      });
 
       const responses = await Promise.all(searchPromises);
-      console.log('搜索结果:', responses);
+      console.log('搜索结果数量:', responses.length);
+      
       // 合并搜索结果
       const mergedResults = {
         organic: this.mergeAndDedupResults(responses.map(r => r.data.organic || [])),
@@ -415,7 +435,10 @@ export class ReportService {
       return mergedResults;
     } catch (error) {
       console.error('获取行业数据失败:', error);
-      return null;
+      return {
+        organic: [],
+        relatedQuestions: []
+      };
     }
   }
 

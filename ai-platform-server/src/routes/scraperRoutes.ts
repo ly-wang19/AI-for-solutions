@@ -5,6 +5,10 @@ import * as cheerio from 'cheerio';
 
 const router = Router();
 
+// 设置Serper API密钥（从环境变量或配置中获取）
+const SERPER_API_KEY = process.env.SERPER_API_KEY || 'b27fc0d9f8c15ac9af3af27e0d0968d89c775f5e';
+const SERPER_API_URL = 'https://google.serper.dev/search';
+
 // 百度百科爬虫路由
 router.get('/baidu/:name', async (req, res) => {
   try {
@@ -181,6 +185,67 @@ router.get('/search', async (req, res) => {
             type: 'organic'
           }
         ]
+      });
+    }
+  }
+});
+
+// 添加Serper API代理接口
+router.post('/serper', async (req, res) => {
+  try {
+    // 从请求体中获取搜索参数
+    const { q, gl, hl, num } = req.body;
+    
+    if (!q) {
+      return res.status(400).json({ error: '缺少搜索查询参数' });
+    }
+    
+    console.log(`通过后端代理搜索Serper API: ${q}`);
+    
+    // 调用Serper API
+    const response = await axios.post(SERPER_API_URL, 
+      {
+        q,
+        gl: gl || 'cn', 
+        hl: hl || 'zh-cn',
+        num: num || 5
+      },
+      {
+        headers: {
+          'X-API-KEY': SERPER_API_KEY,
+          'Content-Type': 'application/json'
+        },
+        timeout: 10000 // 10秒超时
+      }
+    );
+    
+    // 返回搜索结果
+    res.json(response.data);
+  } catch (error) {
+    console.error('Serper API搜索失败:', error);
+    
+    // 如果Serper API失败，尝试使用备选搜索
+    try {
+      const q = req.body.q as string;
+      
+      // 使用我们已实现的备选搜索API
+      const searchUrl = `${req.protocol}://${req.get('host')}/api/scraper/search?q=${encodeURIComponent(q)}`;
+      const fallbackResponse = await axios.get(searchUrl);
+      
+      return res.json({
+        organic: fallbackResponse.data.results || [],
+        source: fallbackResponse.data.source,
+        fallback: true
+      });
+    } catch (fallbackError) {
+      console.error('备选搜索也失败:', fallbackError);
+      
+      // 返回通用错误和空结果，避免前端出错
+      res.status(500).json({
+        error: 'Serper API搜索失败，备选搜索也失败',
+        organic: [],
+        relatedSearches: [],
+        message: error.message
       });
     }
   }
