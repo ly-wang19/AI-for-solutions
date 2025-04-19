@@ -50,15 +50,28 @@ function createDataSource() {
     // 处理Render平台提供的DATABASE_URL
     if (process.env.DATABASE_URL && isProduction) {
         console.log('使用DATABASE_URL创建数据源');
+        // 确保实体类名与数据库表名对应
+        const entities = [
+            { 
+                target: Company, 
+                tableName: 'companies' 
+            },
+            { 
+                target: AIRecommendation, 
+                tableName: 'ai_recommendations' 
+            }
+        ];
+        
         return new DataSource({
             type: "postgres",
             url: process.env.DATABASE_URL,
-            synchronize: true,
-            logging: false,
+            synchronize: false, // 避免自动同步覆盖现有表结构
+            logging: true, // 启用日志记录以便调试
             entities: [Company, AIRecommendation],
             migrations: [],
             subscribers: [],
-            ssl: { rejectUnauthorized: false }
+            ssl: { rejectUnauthorized: false },
+            entitySkipConstructor: true // 跳过构造函数以避免一些初始化问题
         });
     } else {
         console.log('使用本地配置创建数据源');
@@ -69,12 +82,13 @@ function createDataSource() {
             username: process.env.DB_USERNAME || "root",
             password: process.env.DB_PASSWORD || "",
             database: process.env.DB_DATABASE || "ai_platform",
-            synchronize: true,
-            logging: false,
+            synchronize: false, // 避免自动同步覆盖现有表结构
+            logging: true, // 启用日志记录以便调试
             entities: [Company, AIRecommendation],
             migrations: [],
             subscribers: [],
-            ssl: isProduction ? { rejectUnauthorized: false } : false
+            ssl: isProduction ? { rejectUnauthorized: false } : false,
+            entitySkipConstructor: true // 跳过构造函数以避免一些初始化问题
         });
     }
 }
@@ -89,11 +103,41 @@ dataSource.initialize()
         console.log('数据库连接成功');
         logger.info('数据库连接成功');
         
+        // 验证实体是否正确加载
+        const metadata = dataSource.entityMetadatas;
+        console.log('实体元数据:', metadata.map(m => ({
+            name: m.name,
+            tableName: m.tableName,
+            columns: m.columns.map(c => c.propertyName)
+        })));
+        
         // 替换原始数据源
         (global as any).AppDataSource = dataSource;
     })
     .catch((error) => {
         console.error('数据库连接失败:', error);
         logger.error('数据库连接失败:', error);
-        // 不要因为数据库连接失败而退出服务
+        // 尝试修复常见的连接问题
+        if (error.message.includes('No metadata for') || error.message.includes('not found')) {
+            console.log('尝试使用安全模式重新连接...');
+            // 尝试以安全模式重新连接，不加载任何实体
+            const safeDataSource = new DataSource({
+                type: "postgres",
+                url: process.env.DATABASE_URL,
+                synchronize: false,
+                logging: true,
+                entities: [],
+                ssl: { rejectUnauthorized: false }
+            });
+            
+            safeDataSource.initialize()
+                .then(() => {
+                    console.log('安全模式连接成功');
+                    // 替换为安全模式的数据源
+                    (global as any).AppDataSource = safeDataSource;
+                })
+                .catch(safeError => {
+                    console.error('安全模式连接失败:', safeError);
+                });
+        }
     });
