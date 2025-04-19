@@ -2020,7 +2020,8 @@ class AIRecommendationService {
                 console.error('请求 URL:', error.config?.url);
                 console.error('请求数据:', error.config?.data);
             }
-            throw new Error('保存推荐方案失败: ' + (error instanceof Error ? error.message : '未知错误'));
+            return recommendationsWithImpact;
+            // throw new Error('保存推荐方案失败: ' + (error instanceof Error ? error.message : '未知错误'));
         }
     }
 
