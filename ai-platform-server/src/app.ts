@@ -19,6 +19,8 @@ const allowedOrigins = [
   'https://ai-platform-api-wwfq.onrender.com'
 ];
 
+// CORS配置
+console.log('设置CORS，允许的源:', allowedOrigins.join(', '));
 app.use(cors({
     origin: function(origin, callback) {
       // 允许没有origin的请求（如移动应用或Postman请求）
@@ -40,6 +42,12 @@ app.use(express.json());
 
 // 添加健康检查端点
 app.get('/', (req, res) => {
+  console.log('健康检查请求');
+  res.status(200).json({ status: 'ok', message: 'API服务运行正常' });
+});
+
+app.get('/health', (req, res) => {
+  console.log('健康检查请求');
   res.status(200).json({ status: 'ok', message: 'API服务运行正常' });
 });
 
@@ -49,16 +57,10 @@ app.use('/api/export', exportRouter);
 app.use('/api', aiSearchRouter);
 app.use('/api/scraper', scraperRoutes);
 
-// 仅在index.ts没有直接监听端口时才在此监听
-if (process.env.NODE_ENV !== 'production') {
-  const PORT = process.env.PORT ? parseInt(process.env.PORT) : 10000;
-  console.log('正在启动应用...');
-  console.log(`尝试在0.0.0.0:${PORT}上监听`);
+console.log('所有路由已配置完成');
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`服务器运行在 http://0.0.0.0:${PORT}`);
-  });
-}
+// index.ts中会处理端口监听，无需在app.ts中重复处理
+// 在index.ts中通过 app.listen() 启动服务器
 
-// 为了兼容性，仍然导出app
+// 为了兼容性，导出app
 export default app; 
