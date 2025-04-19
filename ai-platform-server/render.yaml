@@ -1,9 +1,12 @@
 services:
+  # 后端API服务
   - type: web
     name: ai-platform-api
     env: node
-    buildCommand: npm install && npm run build
-    startCommand: npm start
+    repo: https://github.com/ly-wang19/AI-for-solutions.git
+    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && npm run build
+    startCommand: cd ai-platform-server && npm start
+    rootDir: ai-platform-server
     envVars:
       - key: NODE_ENV
         value: production
@@ -29,6 +32,18 @@ services:
         fromDatabase:
           name: ai-platform-db
           property: database
+
+  # 前端静态站点
+  - type: web
+    name: enterprise-ai-solution-generator
+    env: static
+    repo: https://github.com/ly-wang19/AI-for-solutions.git
+    buildCommand: cd ai-platform && npm install && npm run build
+    staticPublishPath: ai-platform/dist
+    rootDir: ai-platform
+    envVars:
+      - key: VITE_API_URL
+        value: https://ai-platform-api.onrender.com
 
 databases:
   - name: ai-platform-db
