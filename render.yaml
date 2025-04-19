@@ -4,8 +4,8 @@ services:
     name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && npm run build || true
-    startCommand: cd ai-platform-server && node dist/app.js
+    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && cd src && tsc --skipLibCheck || true
+    startCommand: cd ai-platform-server && node dist/index.js
     envVars:
       - key: NODE_ENV
         value: production
@@ -39,11 +39,13 @@ services:
     name: ai-for-solutions
     env: static
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform && npm install && (tsc -b --skipLibCheck || true) && npx vite build
+    buildCommand: cd ai-platform && npm install --legacy-peer-deps && NODE_OPTIONS=--max-old-space-size=4096 npx vite build
     staticPublishPath: ./ai-platform/dist
     envVars:
       - key: VITE_API_URL
         value: https://ai-platform-api-wwfq.onrender.com
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=4096
 
 databases:
   - name: ai-platform-db
