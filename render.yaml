@@ -1,0 +1,52 @@
+services:
+  # 后端API服务
+  - type: web
+    name: ai-platform-api-wwfq
+    env: node
+    repo: https://github.com/ly-wang19/AI-for-solutions.git
+    buildCommand: npm install --prefix ai-platform-server && npm install --prefix ai-platform-server --save-dev @types/express @types/cors && cd ai-platform-server && tsc
+    startCommand: cd ai-platform-server && node dist/app.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DB_HOST
+        fromDatabase:
+          name: ai-platform-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: ai-platform-db
+          property: port
+      - key: DB_USERNAME
+        fromDatabase:
+          name: ai-platform-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: ai-platform-db
+          property: password
+      - key: DB_DATABASE
+        fromDatabase:
+          name: ai-platform-db
+          property: database
+      - key: DATABASE_URL
+        value: postgresql://ai_platform_tpm2_user:R0BxT3i17Nsr0Y9r8U9UhJSepw75xemK@dpg-d01kcubuibrs73at87pg-a/ai_platform_tpm2
+
+  # 前端静态站点
+  - type: web
+    name: ai-for-solutions
+    env: static
+    repo: https://github.com/ly-wang19/AI-for-solutions.git
+    buildCommand: npm install --prefix ai-platform && cd ai-platform && npm run build
+    staticPublishPath: ./ai-platform/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://ai-platform-api-wwfq.onrender.com
+
+databases:
+  - name: ai-platform-db
+    plan: free
+    databaseName: ai_platform_tpm2
+    user: ai_platform_tpm2_user 
