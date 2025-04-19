@@ -33,6 +33,8 @@ services:
           property: database
       - key: DATABASE_URL
         value: postgresql://ai_platform_tpm2_user:R0BxT3i17Nsr0Y9r8U9UhJSepw75xemK@dpg-d01kcubuibrs73at87pg-a/ai_platform_tpm2
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://ai-for-solutions.onrender.com,http://localhost:5173
 
   # 前端静态站点
   - type: web
