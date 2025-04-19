@@ -33,6 +33,11 @@ app.use(cors({
 
 app.use(express.json());
 
+// 添加健康检查端点
+app.get('/', (req, res) => {
+  res.status(200).json({ status: 'ok', message: 'API服务运行正常' });
+});
+
 app.use('/api/companies', companyRouter);
 app.use('/api/companies', recommendationRouter);
 app.use('/api/export', exportRouter);
