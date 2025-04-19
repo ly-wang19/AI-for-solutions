@@ -45,4 +45,7 @@ screenshots/
 output/
 test-results/
 *.pptx
-*.docx 
+*.docx
+
+# Python虚拟环境 - 避免大文件
+ppt_env/ 
