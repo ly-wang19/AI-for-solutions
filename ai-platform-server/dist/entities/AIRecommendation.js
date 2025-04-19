@@ -16,19 +16,19 @@ let AIRecommendation = class AIRecommendation {
 };
 exports.AIRecommendation = AIRecommendation;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)(),
-    __metadata("design:type", Number)
+    (0, typeorm_1.PrimaryColumn)({ type: 'varchar', length: 255, nullable: false }),
+    __metadata("design:type", String)
 ], AIRecommendation.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 255, nullable: false }),
     __metadata("design:type", String)
 ], AIRecommendation.prototype, "recommendationId", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 255, nullable: false }),
     __metadata("design:type", String)
 ], AIRecommendation.prototype, "scenario", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ type: 'text', nullable: false }),
     __metadata("design:type", String)
 ], AIRecommendation.prototype, "solution", void 0);
 __decorate([
@@ -36,7 +36,7 @@ __decorate([
     __metadata("design:type", Array)
 ], AIRecommendation.prototype, "benefits", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ type: 'text', nullable: false }),
     __metadata("design:type", String)
 ], AIRecommendation.prototype, "implementation", void 0);
 __decorate([

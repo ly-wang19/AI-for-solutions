@@ -13,6 +13,14 @@ exports.Company = void 0;
 const typeorm_1 = require("typeorm");
 const AIRecommendation_1 = require("./AIRecommendation");
 let Company = class Company {
+    constructor() {
+        this.founder = {
+            name: '',
+            background: '',
+            views: []
+        };
+        this.executives = [];
+    }
 };
 exports.Company = Company;
 __decorate([
@@ -20,51 +28,51 @@ __decorate([
     __metadata("design:type", Number)
 ], Company.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ unique: true }),
+    (0, typeorm_1.Column)(),
     __metadata("design:type", String)
 ], Company.prototype, "name", void 0);
 __decorate([
-    (0, typeorm_1.Column)('text', { nullable: true }),
+    (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "description", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "industry", void 0);
 __decorate([
-    (0, typeorm_1.Column)({
-        type: 'enum',
-        enum: ['大型企业', '中型企业', '小型企业', '微型企业', '未知规模'],
-        default: '未知规模'
-    }),
+    (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "size", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", Number)
 ], Company.prototype, "employeeCount", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "location", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "founded", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)('json'),
+    __metadata("design:type", Object)
 ], Company.prototype, "founder", void 0);
+__decorate([
+    (0, typeorm_1.Column)('json'),
+    __metadata("design:type", Array)
+], Company.prototype, "executives", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "website", void 0);
 __decorate([
-    (0, typeorm_1.Column)('simple-json', { nullable: true }),
+    (0, typeorm_1.Column)('simple-array', { nullable: true }),
     __metadata("design:type", Array)
 ], Company.prototype, "businessPainPoints", void 0);
 __decorate([
-    (0, typeorm_1.Column)('simple-json', { nullable: true }),
+    (0, typeorm_1.Column)('simple-array', { nullable: true }),
     __metadata("design:type", Array)
 ], Company.prototype, "aiDigitalNeeds", void 0);
 __decorate([
@@ -72,7 +80,7 @@ __decorate([
     __metadata("design:type", Object)
 ], Company.prototype, "parsedFiles", void 0);
 __decorate([
-    (0, typeorm_1.Column)('text', { nullable: true }),
+    (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Company.prototype, "knowledgeFragments", void 0);
 __decorate([
@@ -92,6 +100,7 @@ __decorate([
     __metadata("design:type", Date)
 ], Company.prototype, "updatedAt", void 0);
 exports.Company = Company = __decorate([
-    (0, typeorm_1.Entity)('companies')
+    (0, typeorm_1.Entity)('companies'),
+    __metadata("design:paramtypes", [])
 ], Company);
 //# sourceMappingURL=Company.js.map

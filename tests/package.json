@@ -1,0 +1,19 @@
+{
+  "name": "image-search-tests",
+  "version": "1.0.0",
+  "description": "测试图片搜索功能",
+  "main": "index.js",
+  "scripts": {
+    "test": "ts-node imageSearchTest.ts"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "dotenv": "^16.3.1",
+    "install": "^0.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.3.2"
+  }
+}

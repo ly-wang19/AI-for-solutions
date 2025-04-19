@@ -1,0 +1,232 @@
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T09:50:48.670Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T09:50:48.675Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T09:56:09.180Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T09:56:09.183Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744193609035.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/阿里巴巴_AI解决方案_1744193609008.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T10:13:29.056Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:13:37.992Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:13:37.995Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744193746138.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/阿里巴巴_AI解决方案_1744193746120.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T10:15:46.157Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:17:44.433Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:17:44.437Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:21:00.623Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:21:00.626Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:25:01.444Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:25:01.449Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:28:40.329Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:28:40.337Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:32:42.054Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:32:42.066Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744194886781.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/阿里巴巴_AI解决方案_1744194886729.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T10:34:46.816Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:34:49.576Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:34:49.586Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T10:48:46.420Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T10:48:46.423Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T11:01:21.582Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T11:01:21.586Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744196637704.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/阿里巴巴_AI解决方案_1744196637685.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T11:03:57.746Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T11:05:37.133Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T11:05:37.135Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T11:53:26.684Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T11:53:26.687Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744199858057.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/阿里巴巴_AI解决方案_1744199857947.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T11:57:38.077Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T12:31:49.659Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T12:31:49.662Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T15:38:44.167Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T15:38:44.170Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T15:45:08.343Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T15:45:08.348Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T16:23:55.584Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T16:23:55.587Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744215914893.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/阿里巴巴_AI解决方案_1744215914866.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T16:25:14.917Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T16:27:00.428Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T16:27:00.431Z"}
+{"code":"ENOENT","errno":-2,"level":"error","message":"未捕获的异常: spawn python ENOENT","path":"python","spawnargs":["/Users/wly/Documents/AI for solutions/ai-platform-server/src/python/generate_ppt.py","/Users/wly/Documents/AI for solutions/ai-platform-server/templates/solution_template.pptx","/Users/wly/Documents/AI for solutions/ai-platform-server/output/temp_1744218217975.json","/Users/wly/Documents/AI for solutions/ai-platform-server/output/牧原股份_AI解决方案_1744218217953.pptx"],"stack":"Error: spawn python ENOENT\n    at Process.ChildProcess._handle.onexit (node:internal/child_process:286:19)\n    at onErrorNT (node:internal/child_process:484:16)\n    at processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"spawn python","timestamp":"2025-04-09T17:03:38.015Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T17:15:51.709Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T17:15:51.713Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T17:36:06.375Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T17:36:06.378Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-09T17:44:09.669Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-09T17:44:09.672Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-10T06:33:29.468Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-10T06:33:29.471Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-12T07:26:41.281Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-12T07:26:41.288Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-12T08:41:49.492Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-12T08:41:49.496Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-12T08:57:45.977Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-12T08:57:45.981Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T05:46:32.821Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T05:46:32.826Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T11:10:05.515Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T11:10:05.520Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T14:53:17.365Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T14:53:47.999Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T14:54:03.341Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T14:55:15.617Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T14:57:13.655Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T14:58:01.100Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T15:01:42.724Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-13T15:04:44.264Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T15:05:29.338Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T15:05:29.342Z"}
+{"body":{"query":"阿里巴巴"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"24","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:19:27.616Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:19:27.621Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:22:28.503Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:22:28.505Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:23:14.581Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:23:14.588Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:23:15.806Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:23:15.809Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:23:25.588Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:23:25.592Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:23:28.930Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:23:28.931Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:04.467Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:04.469Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:14.942Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:14.943Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:17.070Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:17.071Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:17.518Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:17.518Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:17.690Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:17.691Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:17.868Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:17.868Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:18.085Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:18.085Z"}
+{"body":{"query":"AI竞品分析"},"headers":{"accept":"*/*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","content-length":"26","content-type":"application/json","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"POST /api/ai-search","timestamp":"2025-04-13T16:24:46.820Z"}
+{"level":"warn","message":"404 - 未找到资源: POST /api/ai-search","timestamp":"2025-04-13T16:24:46.824Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:25:59.746Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:25:59.750Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:28:35.354Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:28:35.358Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:36:43.118Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:36:43.122Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:42:36.645Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:42:36.651Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:46:36.034Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:46:36.037Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:49:55.050Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:49:55.053Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T16:54:05.236Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T16:54:05.239Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-13T17:01:26.912Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-13T17:01:26.915Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-14T04:03:01.498Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-14T04:03:01.501Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-14T04:14:47.480Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-14T04:14:47.483Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-14T04:16:35.997Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-14T04:16:36.002Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-14T11:42:04.121Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-14T11:42:04.124Z"}
+{"body":{},"headers":{"accept":"application/json","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/company/%E4%BA%91%E6%A2%A6%E5%B1%B1%E6%B5%B7%E6%96%87%E5%8C%96%E4%BA%A7%E4%B8%9A%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/recommendations","timestamp":"2025-04-14T14:13:37.640Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/company/%E4%BA%91%E6%A2%A6%E5%B1%B1%E6%B5%B7%E6%96%87%E5%8C%96%E4%BA%A7%E4%B8%9A%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/recommendations","timestamp":"2025-04-14T14:13:37.656Z"}
+{"body":{},"headers":{"accept":"application/json","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/company/%E4%BA%91%E6%A2%A6%E5%B1%B1%E6%B5%B7%E6%96%87%E5%8C%96%E4%BA%A7%E4%B8%9A%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/recommendations","timestamp":"2025-04-14T14:14:29.487Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/company/%E4%BA%91%E6%A2%A6%E5%B1%B1%E6%B5%B7%E6%96%87%E5%8C%96%E4%BA%A7%E4%B8%9A%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/recommendations","timestamp":"2025-04-14T14:14:29.490Z"}
+{"body":{},"headers":{"accept":"application/json","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/company/%E4%BA%91%E6%A2%A6%E5%B1%B1%E6%B5%B7%E6%96%87%E5%8C%96%E4%BA%A7%E4%B8%9A%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/recommendations","timestamp":"2025-04-14T14:15:27.447Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/company/%E4%BA%91%E6%A2%A6%E5%B1%B1%E6%B5%B7%E6%96%87%E5%8C%96%E4%BA%A7%E4%B8%9A%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/recommendations","timestamp":"2025-04-14T14:15:27.448Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-15T03:50:20.091Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-15T03:50:20.095Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-16T04:04:36.164Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-16T04:04:36.167Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T08:18:47.546Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T08:18:47.550Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-17T13:33:33.090Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-17T13:33:40.117Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:34:06.902Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:34:06.909Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:35:36.617Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:35:57.518Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:35:57.521Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:37:00.396Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:37:32.872Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:37:37.042Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:38:15.545Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:38:38.567Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:38:55.463Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:39:31.612Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:40:47.746Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:40:47.752Z"}
+{"body":{},"headers":{"accept":"application/json, text/plain, */*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/scraper/baidu/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:40:54.511Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/scraper/baidu/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:40:54.513Z"}
+{"body":{},"headers":{"accept":"application/json, text/plain, */*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/scraper/wiki/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:40:54.524Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/scraper/wiki/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:40:54.525Z"}
+{"body":{},"headers":{"accept":"application/json, text/plain, */*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/scraper/baidu/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:41:13.851Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/scraper/baidu/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:41:13.869Z"}
+{"body":{},"headers":{"accept":"application/json, text/plain, */*","accept-encoding":"gzip, deflate, br, zstd","accept-language":"zh,en;q=0.9,zh-CN;q=0.8","connection":"keep-alive","host":"localhost:3001","origin":"http://localhost:5173","referer":"http://localhost:5173/","sec-ch-ua":"\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\"","sec-ch-ua-mobile":"?0","sec-ch-ua-platform":"\"macOS\"","sec-fetch-dest":"empty","sec-fetch-mode":"cors","sec-fetch-site":"same-site","user-agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"},"level":"info","message":"GET /api/scraper/wiki/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:41:13.878Z"}
+{"level":"warn","message":"404 - 未找到资源: GET /api/scraper/wiki/%E7%A7%A6%E8%8B%B1%E6%9E%97","timestamp":"2025-04-17T13:41:13.879Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:42:19.281Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:43:05.904Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:43:05.907Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:43:53.249Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:43:53.252Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:44:05.525Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:47:18.954Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:47:18.960Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:47:29.789Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:47:29.792Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:47:37.750Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:47:37.753Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:49:31.526Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:49:31.529Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:49:42.075Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:53:08.398Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:53:08.401Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:53:22.074Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:55:46.569Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:55:46.572Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T13:57:08.139Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T13:57:08.142Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T14:02:09.327Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T14:02:09.332Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T14:06:07.412Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T14:06:07.418Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T14:11:03.058Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T14:11:03.079Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T14:17:04.151Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T14:17:04.158Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-17T14:20:56.882Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-17T14:20:56.892Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T02:59:31.507Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T02:59:31.515Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:08:14.466Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:08:14.478Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:13:51.105Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:13:51.115Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:14:04.247Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:14:04.250Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:17:17.727Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:17:17.736Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:20:34.340Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:20:34.346Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:20:51.065Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:20:51.068Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:22:40.706Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:22:40.711Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:22:43.185Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:22:43.188Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T03:22:50.853Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T03:22:50.856Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T04:02:08.293Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T04:02:08.300Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T04:02:55.140Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T04:02:55.148Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T04:03:11.016Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T04:03:11.019Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T04:09:22.269Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T04:09:22.276Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T09:03:09.773Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T09:03:09.779Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T11:45:37.716Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T11:45:37.719Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T12:56:03.200Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T12:56:03.205Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T13:44:34.681Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T13:44:34.687Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T13:51:34.727Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T13:51:34.730Z"}
+{"code":"ECONNREFUSED","fatal":true,"level":"error","message":"数据库连接失败:","stack":"AggregateError\n    at internalConnectMultiple (node:net:1139:18)\n    at afterConnectMultiple (node:net:1714:7)","timestamp":"2025-04-18T15:41:17.058Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-18T15:42:38.344Z"}
+{"level":"info","message":"服务器运行在 http://localhost:3001","timestamp":"2025-04-18T15:42:38.348Z"}

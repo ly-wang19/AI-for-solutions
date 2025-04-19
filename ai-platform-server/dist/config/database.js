@@ -6,7 +6,7 @@ const typeorm_1 = require("typeorm");
 const Company_1 = require("../entities/Company");
 const AIRecommendation_1 = require("../entities/AIRecommendation");
 // 验证必要的环境变量
-const requiredEnvVars = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
+const requiredEnvVars = ['DB_HOST', 'DB_PORT', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE'];
 for (const envVar of requiredEnvVars) {
     if (!process.env[envVar]) {
         throw new Error(`Missing required environment variable: ${envVar}`);
@@ -15,9 +15,9 @@ for (const envVar of requiredEnvVars) {
 // 确保所有必需的环境变量都存在后，可以安全地断言它们的类型
 const DB_HOST = process.env.DB_HOST;
 const DB_PORT = parseInt(process.env.DB_PORT);
-const DB_USER = process.env.DB_USER;
+const DB_USER = process.env.DB_USERNAME;
 const DB_PASSWORD = process.env.DB_PASSWORD;
-const DB_NAME = process.env.DB_NAME;
+const DB_NAME = process.env.DB_DATABASE;
 exports.AppDataSource = new typeorm_1.DataSource({
     type: 'mysql',
     host: DB_HOST,

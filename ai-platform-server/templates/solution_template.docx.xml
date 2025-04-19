@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+    <w:body>
+        <!-- 封面 -->
+        <w:p>
+            <w:r>
+                <w:t>{{company.name}} AI解决方案</w:t>
+            </w:r>
+        </w:p>
+
+        <!-- 公司概况 -->
+        <w:p>
+            <w:r>
+                <w:t>1. 公司概况</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>公司名称：{{company.name}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>行业：{{company.industry}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>规模：{{company.size}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>地区：{{company.location}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>成立时间：{{company.founded}}</w:t>
+            </w:r>
+        </w:p>
+
+        <!-- 业务痛点 -->
+        <w:p>
+            <w:r>
+                <w:t>2. 业务痛点</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{#each company.painPoints}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>• {{this}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{/each}}</w:t>
+            </w:r>
+        </w:p>
+
+        <!-- AI数字化需求 -->
+        <w:p>
+            <w:r>
+                <w:t>3. AI数字化需求</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{#each company.aiNeeds}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>• {{this}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{/each}}</w:t>
+            </w:r>
+        </w:p>
+
+        <!-- AI解决方案 -->
+        <w:p>
+            <w:r>
+                <w:t>4. AI解决方案</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{#each recommendations}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>4.{{@index+1}} {{title}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>应用场景：</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{scenario}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>解决方案：</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{solution}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>预期效益：</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{#each benefits}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>• {{this}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{/each}}</w:t>
+            </w:r>
+        </w:p>
+        <w:p>
+            <w:r>
+                <w:t>{{/each}}</w:t>
+            </w:r>
+        </w:p>
+    </w:body>
+</w:document> 
