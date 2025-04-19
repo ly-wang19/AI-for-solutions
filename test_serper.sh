@@ -44,8 +44,13 @@ node test_search.js "$API_KEY" "$SEARCH_TERM"
 
 # 扩展测试：使用curl直接调用API
 print_yellow "\n\n=== 使用Curl直接测试API ==="
-print_yellow "发送请求到 https://google.serper.dev/search?q=$SEARCH_TERM"
+print_yellow "发送POST请求到 https://google.serper.dev/search"
 
-curl -s -H "X-API-KEY: $API_KEY" -H "Content-Type: application/json" "https://google.serper.dev/search?q=$SEARCH_TERM" | head -n 40
+# 正确的POST请求，带有JSON请求体
+curl -s -X POST \
+  -H "X-API-KEY: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"q\":\"$SEARCH_TERM\"}" \
+  "https://google.serper.dev/search" | head -n 40
 
 print_green "\n测试完成!" 

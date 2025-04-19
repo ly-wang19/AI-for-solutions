@@ -52,7 +52,7 @@ let connectionOptions = {
     synchronize: true,
     logging: false,
     entities: [Company_1.Company, AIRecommendation_1.AIRecommendation],
-    migrations: ["src/migrations/*.ts"],
+    migrations: [],
     subscribers: [],
     ssl: isProduction ? { rejectUnauthorized: false } : false,
 };
@@ -64,10 +64,14 @@ if (process.env.DATABASE_URL && isProduction) {
         synchronize: true,
         logging: false,
         entities: [Company_1.Company, AIRecommendation_1.AIRecommendation],
-        migrations: ["src/migrations/*.ts"],
+        migrations: [],
         subscribers: [],
         ssl: { rejectUnauthorized: false }
     };
 }
+console.log('DataSource初始化配置', {
+    type: connectionOptions.type,
+    entities: connectionOptions.entities
+});
 exports.AppDataSource = new typeorm_1.DataSource(connectionOptions);
 //# sourceMappingURL=data-source.js.map

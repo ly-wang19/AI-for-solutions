@@ -68,7 +68,7 @@ export class CompanyController {
             // 创建新公司
             const company = this.companyRepository.create(companyData);
             const savedCompany = await this.companyRepository.save(company);
-            logger.info(`公司创建成功: ${savedCompany.name}`);
+            logger.info(`公司创建成功: ${savedCompany}`);
             res.status(201).json(savedCompany);
         } catch (error) {
             logger.error(`创建公司失败: ${req.body.name}`, error);

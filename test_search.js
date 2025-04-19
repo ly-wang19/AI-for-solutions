@@ -1,6 +1,6 @@
 // 测试Serper API搜索功能
-const axios = require('axios');
-const readline = require('readline');
+import axios from 'axios';
+import * as readline from 'readline';
 
 // 从命令行读取或使用默认值
 const API_KEY = process.argv[2] || 'b27fc0d9f8c15ac9af3af27e0d0968d89c775f5e';
@@ -19,16 +19,16 @@ async function search(query) {
   try {
     console.log(`正在搜索: "${query}"...`);
     
-    const response = await axios.get(serperApiUrl, {
-      headers: {
-        'X-API-KEY': API_KEY,
-        'Content-Type': 'application/json'
-      },
-      params: {
-        q: query
-      },
-      timeout: 10000 // 10秒超时
-    });
+    const response = await axios.post(serperApiUrl, 
+      { q: query },
+      {
+        headers: {
+          'X-API-KEY': API_KEY,
+          'Content-Type': 'application/json'
+        },
+        timeout: 10000 // 10秒超时
+      }
+    );
     
     if (response.data && response.data.organic) {
       console.log('\n===== 搜索结果 =====');
@@ -97,4 +97,5 @@ async function main() {
   console.log('测试完成，再见!');
 }
 
+// 修改为ES模块的启动方式
 main().catch(console.error); 

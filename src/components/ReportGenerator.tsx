@@ -40,6 +40,8 @@ import {
   ListItem,
   ListItemText,
   InputAdornment,
+  useMediaQuery,
+  Stack,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import Navigation from './Navigation';
@@ -66,13 +68,13 @@ const StyledCard = styled(Card)(({ theme }) => ({
 // Markdown样式
 const MarkdownContainer = styled(Box)(({ theme }) => ({
   '& h1': {
-    fontSize: '1.8rem',
+    fontSize: theme.breakpoints.down('sm') ? '1.5rem' : '1.8rem',
     marginBottom: '1rem',
     fontWeight: 600,
     color: theme.palette.primary.main,
   },
   '& h2': {
-    fontSize: '1.5rem',
+    fontSize: theme.breakpoints.down('sm') ? '1.3rem' : '1.5rem',
     marginBottom: '0.875rem',
     fontWeight: 600,
     borderBottom: `1px solid ${theme.palette.divider}`,
@@ -110,6 +112,9 @@ const MarkdownContainer = styled(Box)(({ theme }) => ({
     maxWidth: '100%',
     display: 'block',
     overflowX: 'auto',
+    [theme.breakpoints.down('sm')]: {
+      fontSize: '0.8rem',
+    },
   },
   '& th, & td': {
     padding: '0.75rem',
@@ -299,6 +304,8 @@ const ReportGenerator: React.FC = () => {
   const [alertMessage, setAlertMessage] = useState('');
   const [alertSeverity, setAlertSeverity] = useState<'success' | 'error' | 'info' | 'warning'>('success');
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isTablet = useMediaQuery(theme.breakpoints.down('md'));
 
   // 添加搜索状态
   const [searchQuery, setSearchQuery] = useState('');
@@ -390,79 +397,52 @@ const ReportGenerator: React.FC = () => {
   // 生成报告的API调用
   const generateReports = async () => {
     setIsGenerating(true);
-    const generatedContent: {[key: number]: string} = {};
-
+    setProgress(0);
+    setGenerationStep('初始化报告生成...');
+    
     try {
-      // 显示生成开始通知
-      setAlertMessage('报告生成中，请稍候...');
-      setAlertSeverity('success');
-      setAlertOpen(true);
+      // 增加移动设备的超时容错处理
+      const timeoutMs = isMobile ? 90000 : 60000; // 移动设备给予更长的超时时间
       
-      // 只在开发环境下输出日志
-      if (process.env.NODE_ENV === 'development') {
-        console.log('发送报告生成请求:', { industry, reportIds: selectedReports });
-      }
-      
-      const response = await reportApi.generateReports({
-        industry,
-        reportIds: selectedReports,
+      // 创建超时Promise
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('生成报告超时，请稍后重试')), timeoutMs);
       });
-
-      // 只在开发环境下输出日志
-      if (process.env.NODE_ENV === 'development') {
-        console.log('报告生成响应:', response);
-      }
-
-      if (response.status === 'success') {
-        // 检查报告内容是否有效
-        let hasEmptyReports = false;
+      
+      // 实际的报告生成Promise
+      const generatePromise = reportApi.generateReport(industry, selectedReports);
+      
+      // 使用Promise.race在超时和成功之间竞争
+      const progressData = await Promise.race([generatePromise, timeoutPromise]) as any;
+      
+      // 处理生成的数据
+      if (progressData && progressData.result) {
+        setGeneratedReports(progressData.result);
+        setActiveStep(2);
         
-        if (response.contents) {
-          // 检查每个报告是否有内容
-          selectedReports.forEach(reportId => {
-            if (!response.contents[reportId] || response.contents[reportId].trim() === '') {
-              console.warn(`报告ID ${reportId} 内容为空`);
-              hasEmptyReports = true;
-            }
+        // 保存到历史记录
+        try {
+          await reportService.saveReportHistory({
+            industry,
+            reportIds: selectedReports,
+            result: progressData.result,
           });
-        } else {
-          console.error('返回的报告内容无效:', response);
-          hasEmptyReports = true;
+        } catch (historyError) {
+          console.error('保存历史记录失败:', historyError);
         }
-        
-        setGeneratedReports(response.contents || {});
-        
-        // 添加到历史记录 (API自动保存了记录，这里只更新本地状态)
-        const newRecord: ReportHistory = {
-          id: Date.now().toString(),
-          industry,
-          reports: selectedReports,
-          date: new Date().toISOString().split('T')[0],
-          status: 'completed',
-          content: response.contents,
-        };
-
-        setHistoryRecords(prev => [newRecord, ...prev]);
-        
-        // 根据是否有空报告设置不同的提示
-        if (hasEmptyReports) {
-          setAlertMessage('部分报告生成失败，请检查内容或重试');
-          setAlertSeverity('error');
-        } else {
-          setAlertMessage('报告生成成功!');
-          setAlertSeverity('success');
-        }
-        setAlertOpen(true);
       } else {
-        throw new Error(response.message || '报告生成失败');
+        throw new Error('生成报告失败，返回数据格式不正确');
       }
     } catch (error) {
-      console.error('Error generating reports:', error);
-      setAlertMessage('报告生成失败，请重试。');
+      console.error('生成报告错误:', error);
+      setAlertMessage(`生成报告失败: ${error.message || '未知错误'}`);
       setAlertSeverity('error');
       setAlertOpen(true);
     } finally {
       setIsGenerating(false);
+      setProgress(100);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setProgressVisible(false);
     }
   };
 
@@ -691,84 +671,175 @@ const ReportGenerator: React.FC = () => {
     switch (step) {
       case 0:
         return (
-          <Box sx={{ mt: 4 }}>
-            <TextField
-              fullWidth
-              label="请输入行业/企业名称"
-              variant="outlined"
-              value={industry}
-              onChange={handleIndustryChange}
-              placeholder="示例：智慧医疗"
-            />
-            
-            <Box sx={{ mt: 2, display: 'flex', gap: 2 }}>
-              <Button
+          <Box sx={{ mt: 2 }}>
+            <Paper 
+              sx={{ 
+                p: { xs: 2, sm: 3 }, 
+                mb: 4,
+                boxShadow: theme.shadows[3]
+              }}
+            >
+              <Typography variant={isMobile ? 'h6' : 'h5'} gutterBottom>
+                选择行业
+              </Typography>
+              <TextField
+                label="输入行业名称"
                 variant="outlined"
-                color="primary"
+                fullWidth
+                value={industry}
+                onChange={handleIndustryChange}
+                margin="normal"
+                sx={{ mb: 2 }}
+                InputProps={{
+                  endAdornment: industry ? (
+                    <InputAdornment position="end">
+                      <IconButton 
+                        size="small" 
+                        onClick={() => setIndustry('')}
+                        edge="end"
+                      >
+                        <CloseIcon />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null
+                }}
+              />
+              <Button
+                variant="contained"
                 onClick={searchIndustryData}
-                disabled={!industry || isLoading}
-                startIcon={isLoading ? <CircularProgress size={20} /> : <SearchIcon />}
+                startIcon={<SearchIcon />}
+                disabled={!industry.trim() || isSearching}
+                sx={{ mb: 2, mr: 1 }}
               >
-                {isLoading ? '搜索中...' : '搜索行业数据'}
+                {isSearching ? '搜索中...' : '搜索行业数据'}
               </Button>
-              {industrySearchResults && (
+              {searchResults.length > 0 && (
                 <Button
                   variant="outlined"
-                  color="secondary"
                   onClick={clearSearchResults}
+                  sx={{ mb: 2 }}
                 >
-                  清除搜索结果
+                  清除结果
                 </Button>
               )}
-            </Box>
-            
-            {industrySearchResults && (
-              <Paper sx={{ mt: 3, p: 2 }}>
-                <Typography variant="h6" gutterBottom>
-                  {industry} 行业搜索结果
-                </Typography>
-                
-                {industrySearchResults.organic && industrySearchResults.organic.length > 0 ? (
-                  <>
-                    <Typography variant="subtitle1" sx={{ mt: 2 }}>
-                      市场数据 ({industrySearchResults.organic.length}条)
-                    </Typography>
-                    <List>
-                      {industrySearchResults.organic.slice(0, 5).map((item: any, index: number) => (
-                        <ListItem key={index} divider={index < industrySearchResults.organic.length - 1}>
-                          <ListItemText
-                            primary={item.title}
-                            secondary={item.snippet}
-                          />
-                        </ListItem>
-                      ))}
-                    </List>
-                  </>
-                ) : (
-                  <Typography color="text.secondary">
-                    没有找到相关市场数据
+              
+              {isSearching && <LinearProgress sx={{ mb: 2 }} />}
+              
+              {searchResults.length > 0 && (
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="subtitle1" gutterBottom>
+                    搜索结果:
                   </Typography>
-                )}
-                
-                {industrySearchResults.relatedQuestions && industrySearchResults.relatedQuestions.length > 0 && (
-                  <>
-                    <Typography variant="subtitle1" sx={{ mt: 2 }}>
-                      热门问题
-                    </Typography>
-                    <List>
-                      {industrySearchResults.relatedQuestions.slice(0, 3).map((item: any, index: number) => (
-                        <ListItem key={index} divider={index < industrySearchResults.relatedQuestions.length - 1}>
-                          <ListItemText
-                            primary={item.question}
-                            secondary={item.answer || ''}
-                          />
-                        </ListItem>
-                      ))}
-                    </List>
-                  </>
-                )}
-              </Paper>
-            )}
+                  <Grid container spacing={2}>
+                    {searchResults.map((result, index) => (
+                      <Grid item xs={12} key={index}>
+                        <StyledCard>
+                          <CardContent>
+                            <Typography variant="h6" gutterBottom>
+                              {result.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {result.snippet}
+                            </Typography>
+                            {result.link && (
+                              <Button 
+                                href={result.link} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                size="small" 
+                                sx={{ mt: 1 }}
+                              >
+                                查看详情
+                              </Button>
+                            )}
+                          </CardContent>
+                        </StyledCard>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+              )}
+            </Paper>
+            
+            <Paper 
+              sx={{ 
+                p: { xs: 2, sm: 3 }, 
+                boxShadow: theme.shadows[3]
+              }}
+            >
+              <Typography variant={isMobile ? 'h6' : 'h5'} gutterBottom>
+                选择报告类型
+              </Typography>
+              <Typography 
+                variant="body1" 
+                color="text.secondary" 
+                paragraph
+                sx={{ mb: 3 }}
+              >
+                请选择要生成的报告类型:
+              </Typography>
+              
+              <Grid container spacing={2}>
+                {reportTypes.map(report => (
+                  <Grid item xs={12} sm={6} md={4} key={report.id}>
+                    <StyledCard 
+                      sx={{ 
+                        cursor: 'pointer',
+                        borderColor: selectedReports.includes(report.id) ? theme.palette.primary.main : 'transparent',
+                        borderWidth: selectedReports.includes(report.id) ? 2 : 1,
+                        borderStyle: 'solid',
+                        transition: 'transform 0.2s',
+                        '&:hover': {
+                          transform: 'translateY(-4px)',
+                        },
+                        height: '100%'
+                      }}
+                      onClick={() => handleReportSelect(report.id)}
+                    >
+                      <CardContent>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <Typography variant="h6" gutterBottom>
+                            {report.title}
+                          </Typography>
+                          {selectedReports.includes(report.id) && (
+                            <Chip 
+                              size="small" 
+                              color="primary" 
+                              label="已选择" 
+                              sx={{ fontSize: '0.7rem' }}
+                            />
+                          )}
+                        </Box>
+                        <Typography variant="body2" color="text.secondary">
+                          {report.description}
+                        </Typography>
+                        <Button
+                          size="small"
+                          startIcon={<PreviewIcon />}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePreviewClick(report.id);
+                          }}
+                          sx={{ mt: 2 }}
+                        >
+                          预览模板
+                        </Button>
+                      </CardContent>
+                    </StyledCard>
+                  </Grid>
+                ))}
+              </Grid>
+            </Paper>
+            
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
+              <Button
+                variant="contained"
+                onClick={handleNext}
+                disabled={selectedReports.length === 0 || !industry.trim()}
+              >
+                下一步
+              </Button>
+            </Box>
           </Box>
         );
       case 1:
