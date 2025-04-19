@@ -17,14 +17,27 @@ print_green "=============================="
 print_green "   启动AI平台本地开发环境    "
 print_green "=============================="
 
-# 检查是否安装了tmux
-if ! command -v tmux &> /dev/null; then
-  print_red "请先安装tmux: brew install tmux"
+# 当前目录
+PROJECT_DIR=$(pwd)
+
+# 检查是否在正确的目录
+if [ ! -f "package.json" ] || [ ! -d "ai-platform-server" ]; then
+  print_red "错误: 请确保在项目根目录运行此脚本"
+  print_yellow "当前目录: $(pwd)"
+  print_yellow "应该包含package.json和ai-platform-server目录"
   exit 1
 fi
 
-# 当前目录
-PROJECT_DIR=$(pwd)
+# 设置全局NODE_ENV
+export NODE_ENV=development
+
+# 检查是否安装了tmux
+if ! command -v tmux &> /dev/null; then
+  print_red "请先安装tmux: brew install tmux"
+  print_yellow "Mac OS: brew install tmux"
+  print_yellow "Ubuntu: sudo apt install tmux"
+  exit 1
+fi
 
 # 创建新的tmux会话
 SESSION_NAME="ai-platform-dev"
@@ -42,11 +55,14 @@ tmux new-session -d -s $SESSION_NAME
 
 # 设置第一个窗口为后端
 tmux rename-window -t $SESSION_NAME:0 "后端API"
-tmux send-keys -t $SESSION_NAME:0 "cd '$PROJECT_DIR' && ./start_backend_dev.sh" C-m
+tmux send-keys -t $SESSION_NAME:0 "cd '$PROJECT_DIR' && chmod +x ./start_backend_dev.sh && ./start_backend_dev.sh" C-m
+
+# 让后端先启动几秒钟
+sleep 5
 
 # 创建第二个窗口并启动前端
 tmux new-window -t $SESSION_NAME:1 -n "前端开发"
-tmux send-keys -t $SESSION_NAME:1 "cd '$PROJECT_DIR' && ./start_frontend.sh" C-m
+tmux send-keys -t $SESSION_NAME:1 "cd '$PROJECT_DIR' && chmod +x ./start_frontend.sh && ./start_frontend.sh" C-m
 
 # 显示提示信息
 print_green "开发环境已启动!"
