@@ -39,8 +39,9 @@ services:
     name: ai-for-solutions
     env: static
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform && npm install --legacy-peer-deps && NODE_OPTIONS=--max-old-space-size=4096 npx vite build
-    staticPublishPath: ./ai-platform/dist
+    rootDir: ai-platform
+    buildCommand: npm install --legacy-peer-deps && NODE_OPTIONS=--max-old-space-size=4096 npx vite build
+    staticPublishPath: ./dist
     routes:
       - type: rewrite
         source: /*
