@@ -4,7 +4,7 @@ services:
     name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform-server && npm install && npm install typescript -g && npm install --save typescript ts-node && npx tsc --skipLibCheck || echo "TypeScript编译完成，继续部署"
+    buildCommand: cd ai-platform-server && chmod +x build.sh && ./build.sh
     startCommand: cd ai-platform-server && node server.js
     envVars:
       - key: NODE_ENV
