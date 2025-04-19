@@ -39,18 +39,35 @@ const Company_1 = require("../entities/Company");
 const AIRecommendation_1 = require("../entities/AIRecommendation");
 const dotenv = __importStar(require("dotenv"));
 dotenv.config();
-exports.AppDataSource = new typeorm_1.DataSource({
-    type: "mysql",
+// 判断是否在Render环境中使用PostgreSQL
+const isProduction = process.env.NODE_ENV === 'production';
+// 处理Render平台提供的DATABASE_URL
+let connectionOptions = {
+    type: isProduction ? "postgres" : "mysql",
     host: process.env.DB_HOST || "localhost",
-    port: parseInt(process.env.DB_PORT || "3306"),
+    port: parseInt(process.env.DB_PORT || (isProduction ? "5432" : "3306")),
     username: process.env.DB_USERNAME || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_DATABASE || "ai_platform",
     synchronize: true,
-    // dropSchema: true,
-    logging: true,
+    logging: false,
     entities: [Company_1.Company, AIRecommendation_1.AIRecommendation],
     migrations: ["src/migrations/*.ts"],
     subscribers: [],
-});
+    ssl: isProduction ? { rejectUnauthorized: false } : false,
+};
+// 如果提供了DATABASE_URL，则使用它
+if (process.env.DATABASE_URL && isProduction) {
+    connectionOptions = {
+        type: "postgres",
+        url: process.env.DATABASE_URL,
+        synchronize: true,
+        logging: false,
+        entities: [Company_1.Company, AIRecommendation_1.AIRecommendation],
+        migrations: ["src/migrations/*.ts"],
+        subscribers: [],
+        ssl: { rejectUnauthorized: false }
+    };
+}
+exports.AppDataSource = new typeorm_1.DataSource(connectionOptions);
 //# sourceMappingURL=data-source.js.map
