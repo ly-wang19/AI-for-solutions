@@ -164,14 +164,59 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
         return null;
     }
 
-    const handleOpenSolution = () => {
+    const handleOpenSolution = async () => {
         // 查找最近生成的解决方案ID
         const solutionKeys = Object.keys(localStorage).filter(key => key.startsWith('generated_solution_'));
         console.log('找到的解决方案键:', solutionKeys);
         
         if (solutionKeys.length === 0) {
-            console.error('没有找到已生成的解决方案');
-            return;
+            console.log('没有找到已生成的解决方案，将为当前公司生成新的解决方案');
+            
+            if (!effectiveCompanyInfo || !effectiveAiRecommendations || effectiveAiRecommendations.length === 0) {
+                console.error('没有足够的数据来生成解决方案');
+                return;
+            }
+            
+            try {
+                // 生成唯一的解决方案ID
+                const solutionId = `${effectiveCompanyInfo.name}_${Date.now()}`;
+                console.log('生成的solutionId:', solutionId);
+                
+                // 将解决方案数据保存到localStorage
+                const solutionData = {
+                    companyInfo: effectiveCompanyInfo,
+                    recommendations: effectiveAiRecommendations,
+                    generatedAt: new Date().toISOString()
+                };
+                
+                localStorage.setItem(`solution_${solutionId}`, JSON.stringify(solutionData));
+                
+                // 生成解决方案
+                console.log('开始调用AI生成解决方案...');
+                const generatedSolution = await aiSolutionService.generateAISolution(
+                    effectiveCompanyInfo,
+                    effectiveAiRecommendations
+                );
+                
+                if (!generatedSolution) {
+                    throw new Error('生成解决方案失败：未获取到生成的解决方案');
+                }
+                
+                console.log('解决方案生成成功:', generatedSolution);
+                
+                // 保存生成的解决方案
+                localStorage.setItem(`generated_solution_${solutionId}`, JSON.stringify(generatedSolution));
+                console.log('保存到localStorage的generatedSolution:', generatedSolution);
+                
+                // 在新标签页打开静态页面
+                const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
+                console.log('打开静态页面的URL:', staticPageUrl);
+                window.open(staticPageUrl, '_blank');
+                return;
+            } catch (error) {
+                console.error('生成解决方案失败:', error);
+                return;
+            }
         }
         
         // 获取最新的解决方案ID
