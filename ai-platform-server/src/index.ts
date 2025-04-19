@@ -2,6 +2,9 @@ import "reflect-metadata";
 import { AppDataSource } from "./config/data-source";
 import app from './app';
 import logger from './config/logger';
+import { Company } from "./entities/Company";
+import { AIRecommendation } from "./entities/AIRecommendation";
+import { DataSource } from "typeorm";
 
 // 使用环境变量中的端口或默认值
 const port = process.env.PORT ? parseInt(process.env.PORT) : 10000;
@@ -9,6 +12,7 @@ const port = process.env.PORT ? parseInt(process.env.PORT) : 10000;
 console.log(`当前环境: ${process.env.NODE_ENV}`);
 console.log(`正在尝试监听端口: ${port}`);
 console.log(`环境变量PORT: ${process.env.PORT}`);
+console.log(`加载实体: Company, AIRecommendation`);
 
 // 全局错误处理
 process.on('uncaughtException', (error) => {
@@ -38,32 +42,58 @@ process.on('SIGTERM', () => {
     });
 });
 
-// 然后尝试连接数据库
-if (process.env.NODE_ENV === 'production' && process.env.DATABASE_URL) {
-    console.log('尝试使用DATABASE_URL连接数据库');
-    logger.info('尝试使用DATABASE_URL连接数据库');
+// 创建新的AppDataSource实例，确保实体正确加载
+function createDataSource() {
+    // 判断是否在Render环境中使用PostgreSQL
+    const isProduction = process.env.NODE_ENV === 'production';
     
-    AppDataSource.initialize()
-        .then(() => {
-            console.log('数据库连接成功');
-            logger.info('数据库连接成功');
-        })
-        .catch((error) => {
-            console.error('数据库连接失败:', error);
-            logger.error('数据库连接失败:', error);
-            // 不要因为数据库连接失败而退出服务
+    // 处理Render平台提供的DATABASE_URL
+    if (process.env.DATABASE_URL && isProduction) {
+        console.log('使用DATABASE_URL创建数据源');
+        return new DataSource({
+            type: "postgres",
+            url: process.env.DATABASE_URL,
+            synchronize: true,
+            logging: false,
+            entities: [Company, AIRecommendation],
+            migrations: [],
+            subscribers: [],
+            ssl: { rejectUnauthorized: false }
         });
-} else {
-    console.log('尝试连接数据库');
-    
-    AppDataSource.initialize()
-        .then(() => {
-            console.log('数据库连接成功');
-            logger.info('数据库连接成功');
-        })
-        .catch((error) => {
-            console.error('数据库连接失败:', error);
-            logger.error('数据库连接失败:', error);
-            // 不要因为数据库连接失败而退出服务
+    } else {
+        console.log('使用本地配置创建数据源');
+        return new DataSource({
+            type: isProduction ? "postgres" : "mysql",
+            host: process.env.DB_HOST || "localhost",
+            port: parseInt(process.env.DB_PORT || (isProduction ? "5432" : "3306")),
+            username: process.env.DB_USERNAME || "root",
+            password: process.env.DB_PASSWORD || "",
+            database: process.env.DB_DATABASE || "ai_platform",
+            synchronize: true,
+            logging: false,
+            entities: [Company, AIRecommendation],
+            migrations: [],
+            subscribers: [],
+            ssl: isProduction ? { rejectUnauthorized: false } : false
         });
+    }
 }
+
+// 使用新创建的数据源
+const dataSource = createDataSource();
+console.log('注册的实体:', dataSource.options.entities);
+
+// 初始化数据库连接
+dataSource.initialize()
+    .then(() => {
+        console.log('数据库连接成功');
+        logger.info('数据库连接成功');
+        
+        // 替换原始数据源
+        (global as any).AppDataSource = dataSource;
+    })
+    .catch((error) => {
+        console.error('数据库连接失败:', error);
+        logger.error('数据库连接失败:', error);
+        // 不要因为数据库连接失败而退出服务
+    });

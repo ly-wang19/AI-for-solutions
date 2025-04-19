@@ -19,7 +19,7 @@ let connectionOptions: any = {
     synchronize: true,
     logging: false,
     entities: [Company, AIRecommendation],
-    migrations: ["src/migrations/*.ts"],
+    migrations: [],
     subscribers: [],
     ssl: isProduction ? { rejectUnauthorized: false } : false,
 };
@@ -32,10 +32,15 @@ if (process.env.DATABASE_URL && isProduction) {
         synchronize: true,
         logging: false,
         entities: [Company, AIRecommendation],
-        migrations: ["src/migrations/*.ts"],
+        migrations: [],
         subscribers: [],
         ssl: { rejectUnauthorized: false }
     };
 }
+
+console.log('DataSource初始化配置', {
+    type: connectionOptions.type,
+    entities: connectionOptions.entities
+});
 
 export const AppDataSource = new DataSource(connectionOptions); 
