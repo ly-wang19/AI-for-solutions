@@ -4,7 +4,9 @@ const DEEPSEEK_API_URL = import.meta.env.VITE_DEEPSEEK_API_URL || 'https://api.d
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY;
 const SERPER_API_KEY = import.meta.env.VITE_SERPER_API_KEY;
 const SERPER_API_URL = 'https://google.serper.dev/search';
-const BACKEND_API_URL = import.meta.env.VITE_BACKEND_API_URL || 'http://localhost:3001';
+// 更新API基础URL，确保使用与reportService相同的环境变量
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const BACKEND_API_URL = API_BASE_URL; // 保持兼容性
 
 interface AcademicSearchResult {
   title: string;
