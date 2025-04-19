@@ -59,8 +59,25 @@ app.use('/api/scraper', scraperRoutes);
 
 console.log('所有路由已配置完成');
 
-// index.ts中会处理端口监听，无需在app.ts中重复处理
-// 在index.ts中通过 app.listen() 启动服务器
+// 确保在app.ts中也监听端口，这样即使Render执行app.js也能正常工作
+const port = process.env.PORT ? parseInt(process.env.PORT) : 10000;
+console.log(`正在app.ts中监听端口: ${port}`);
+
+if (!module.parent) {
+  // 只有直接运行时才监听端口
+  const server = app.listen(port, '0.0.0.0', () => {
+    console.log(`服务器(app.ts)运行在 http://0.0.0.0:${port}`);
+  });
+  
+  // 处理进程终止信号
+  process.on('SIGTERM', () => {
+    console.log('收到SIGTERM信号，优雅关闭服务器');
+    server.close(() => {
+      console.log('服务器已关闭');
+      process.exit(0);
+    });
+  });
+}
 
 // 为了兼容性，导出app
 export default app; 

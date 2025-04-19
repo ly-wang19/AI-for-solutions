@@ -4,7 +4,7 @@ services:
     name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && tsc --skipLibCheck || true
+    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && tsc --skipLibCheck
     startCommand: cd ai-platform-server && node dist/index.js
     envVars:
       - key: NODE_ENV
@@ -60,7 +60,7 @@ services:
       - key: VITE_DEEPSEEK_API_KEY
         value: sk-e5e01e96a116406f8107e402a3da13ff
       - key: VITE_SERPER_API_KEY
-        value: 2708d8c62b1e5456420080617bccd0262335bf2e
+        value: b27fc0d9f8c15ac9af3af27e0d0968d89c775f5e
 
 databases:
   - name: ai-platform-db
