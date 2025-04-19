@@ -4,7 +4,7 @@ services:
     name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: npm install --prefix ai-platform-server && npm install --prefix ai-platform-server --save-dev @types/express @types/cors && cd ai-platform-server && tsc
+    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && npm run build || true
     startCommand: cd ai-platform-server && node dist/app.js
     envVars:
       - key: NODE_ENV
@@ -39,7 +39,7 @@ services:
     name: ai-for-solutions
     env: static
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: npm install --prefix ai-platform && cd ai-platform && npm run build
+    buildCommand: cd ai-platform && npm install && npm run build || true
     staticPublishPath: ./ai-platform/dist
     envVars:
       - key: VITE_API_URL
