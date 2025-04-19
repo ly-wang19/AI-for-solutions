@@ -1,7 +1,7 @@
 services:
   # 后端API服务
   - type: web
-    name: ai-platform-api
+    name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
     buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && npm run build
@@ -32,10 +32,12 @@ services:
         fromDatabase:
           name: ai-platform-db
           property: database
+      - key: DATABASE_URL
+        value: postgresql://ai_platform_tpm2_user:R0BxT3i17Nsr0Y9r8U9UhJSepw75xemK@dpg-d01kcubuibrs73at87pg-a/ai_platform_tpm2
 
   # 前端静态站点
   - type: web
-    name: enterprise-ai-solution-generator
+    name: ai-for-solutions
     env: static
     repo: https://github.com/ly-wang19/AI-for-solutions.git
     buildCommand: cd ai-platform && npm install && npm run build
@@ -43,8 +45,10 @@ services:
     rootDir: ai-platform
     envVars:
       - key: VITE_API_URL
-        value: https://ai-platform-api.onrender.com
+        value: https://ai-platform-api-wwfq.onrender.com
 
 databases:
   - name: ai-platform-db
-    plan: free 
+    plan: free
+    databaseName: ai_platform_tpm2
+    user: ai_platform_tpm2_user 
