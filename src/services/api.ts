@@ -335,6 +335,9 @@ class WebScraper {
 
   public async searchWeb(query: string): Promise<SearchResultType[]> {
     try {
+      console.log(`使用Serper API搜索: ${query}, API密钥: ${SERPER_API_KEY?.substring(0, 5)}...`);
+      
+      // 首先尝试使用Serper API
       const response = await axios.get<SerperResponse>(`${SERPER_API_URL}`, {
         headers: {
           'X-API-KEY': SERPER_API_KEY,
@@ -342,7 +345,8 @@ class WebScraper {
         },
         params: {
           q: query
-        }
+        },
+        timeout: 5000 // 5秒超时
       });
 
       const results: SearchResultType[] = [];
@@ -381,8 +385,39 @@ class WebScraper {
 
       return results;
     } catch (error) {
-      console.error('搜索失败:', error);
-      return [];
+      console.error('Serper API搜索失败:', error);
+      
+      // 尝试使用后端API作为备选方案
+      try {
+        console.log('尝试使用后端API搜索...');
+        const backendApiUrl = import.meta.env.VITE_API_URL;
+        if (backendApiUrl) {
+          const apiUrl = `${backendApiUrl}/api/scraper/search?q=${encodeURIComponent(query)}`;
+          console.log(`调用后端API: ${apiUrl}`);
+          
+          const response = await axios.get(apiUrl, { timeout: 10000 });
+          if (response.data && Array.isArray(response.data.results)) {
+            return response.data.results.map((item: any) => ({
+              title: item.title || '搜索结果',
+              snippet: item.snippet || item.description || '',
+              link: item.link || '',
+              type: 'organic'
+            }));
+          }
+        }
+      } catch (backendError) {
+        console.error('后端API搜索失败:', backendError);
+      }
+      
+      // 返回一些模拟数据以避免UI崩溃
+      return [
+        {
+          title: `搜索 "${query}" 的结果`,
+          snippet: '无法连接到搜索服务，请稍后再试。',
+          link: '',
+          type: 'organic'
+        } as SearchResult
+      ];
     }
   }
 

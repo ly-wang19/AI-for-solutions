@@ -57,6 +57,10 @@ services:
         value: --max-old-space-size=4096
       - key: PUBLIC_URL
         value: /
+      - key: VITE_DEEPSEEK_API_KEY
+        value: sk-e5e01e96a116406f8107e402a3da13ff
+      - key: VITE_SERPER_API_KEY
+        value: 2708d8c62b1e5456420080617bccd0262335bf2e
 
 databases:
   - name: ai-platform-db
