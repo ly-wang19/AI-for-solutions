@@ -5,12 +5,12 @@ services:
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
     buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && cd src && tsc --skipLibCheck || true
-    startCommand: cd ai-platform-server && node dist/index.js
+    startCommand: cd ai-platform-server && node dist/app.js
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 3001
+        value: 10000
       - key: DB_HOST
         fromDatabase:
           name: ai-platform-db

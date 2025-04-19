@@ -44,4 +44,14 @@ app.use('/api/export', exportRouter);
 app.use('/api', aiSearchRouter);
 app.use('/api/scraper', scraperRoutes);
 
+// 直接在app.ts中监听端口，而不是导出app
+const PORT = process.env.PORT ? parseInt(process.env.PORT) : 10000;
+console.log('正在启动应用...');
+console.log(`尝试在0.0.0.0:${PORT}上监听`);
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`服务器运行在 http://0.0.0.0:${PORT}`);
+});
+
+// 为了兼容性，仍然导出app
 export default app; 
