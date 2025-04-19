@@ -8,8 +8,23 @@ import scraperRoutes from './routes/scraperRoutes';
 
 const app = express();
 
+// 设置允许的前端源
+const allowedOrigins = [
+  'http://localhost:5173', // 本地开发环境
+  'https://enterprise-ai-solution-generator.onrender.com', // Render上的前端应用
+];
+
 app.use(cors({
-    origin: 'http://localhost:5173', // 前端开发服务器地址
+    origin: function(origin, callback) {
+      // 允许没有origin的请求（如移动应用或Postman请求）
+      if (!origin) return callback(null, true);
+      
+      if (allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        callback(new Error('CORS policy violation'));
+      }
+    },
     credentials: true
 }));
 

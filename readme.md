@@ -1,177 +1,104 @@
-# AI Platform
+# AI 企业解决方案生成器
 
-## 项目架构
+这是一个企业AI解决方案生成器平台，旨在帮助企业理解和采用人工智能技术。平台包括前端和后端两个主要部分。
 
-这是一个基于前后端分离架构的AI平台项目，包含以下两个主要部分：
+## 项目链接
 
-### 前端项目 (ai-platform)
+- 前端访问地址: [https://enterprise-ai-solution-generator.onrender.com](https://enterprise-ai-solution-generator.onrender.com)
+- 后端API地址: [https://ai-platform-api.onrender.com](https://ai-platform-api.onrender.com)
+- GitHub仓库: [https://github.com/ly-wang19/AI-for-solutions](https://github.com/ly-wang19/AI-for-solutions)
 
-基于React + TypeScript + Vite构建的现代化Web应用。
+## 项目结构
 
-主要技术栈：
-- React 18
+```
+.
+├── ai-platform/          # 前端React应用
+├── ai-platform-server/   # 后端Node.js服务
+└── README.md             # 项目说明
+```
+
+## 功能特点
+
+- 企业AI需求分析和解决方案生成
+- 定制化AI解决方案推荐
+- 导出解决方案为PPT和Word文档
+- 企业信息爬取和分析
+- 基于大模型的AI助手功能
+
+## 技术栈
+
+### 前端
+- React + TypeScript
+- Vite
+- Antd设计组件库
+- 响应式布局
+
+### 后端
+- Node.js + Express
 - TypeScript
-- Material-UI (MUI)
-- React Router
-- Axios
-- Nivo/Recharts (数据可视化)
-- Framer Motion (动画效果)
-
-目录结构：
-```
-src/
-├── assets/        # 静态资源
-├── components/    # 可复用组件
-├── pages/        # 页面组件
-├── services/     # API服务
-├── styles/       # 样式文件
-└── types/        # TypeScript类型定义
-```
-
-### 后端项目 (ai-platform-server)
-
-基于Node.js + Express + TypeORM构建的服务端应用。
-
-主要技术栈：
-- Express
 - TypeORM
-- MySQL
-- TypeScript
-- docx/pptxgenjs (文档处理)
-- Selenium WebDriver (自动化测试)
+- MySQL (开发) / PostgreSQL (生产)
+- AI模型集成
 
-目录结构：
-```
-src/
-├── config/       # 配置文件
-├── controllers/  # 控制器
-├── entities/     # 数据库实体
-├── middleware/   # 中间件
-├── migrations/   # 数据库迁移
-├── routes/       # 路由定义
-└── services/     # 业务逻辑
-```
+## 部署指南
 
-## 环境要求
+### 后端部署到Render
 
-- Node.js >= 18
-- MySQL >= 8.0
-- Chrome浏览器 (用于Selenium测试)
+1. 在Render.com创建账户
+2. 点击"New Web Service"按钮
+3. 连接到GitHub仓库
+4. 选择"ai-platform-server"目录
+5. 设置以下配置:
+   - Name: ai-platform-api
+   - Environment: Node
+   - Build Command: `npm install && npm run build`
+   - Start Command: `npm start`
+6. 添加环境变量:
+   - NODE_ENV: production
+   - PORT: 3001
+   - DB_HOST: (数据库主机)
+   - DB_PORT: (数据库端口)
+   - DB_USERNAME: (数据库用户名)
+   - DB_PASSWORD: (数据库密码)
+   - DB_DATABASE: (数据库名称)
+   - DEEPSEEK_API_KEY: (AI API密钥)
+7. 点击"Create Web Service"
 
-## 安装和运行
+### 前端部署到Render
 
-### 前端项目
+1. 在Render.com点击"New Static Site"
+2. 连接到GitHub仓库
+3. 选择"ai-platform"目录
+4. 设置以下配置:
+   - Name: enterprise-ai-solution-generator
+   - Build Command: `npm install && npm run build`
+   - Publish Directory: `dist`
+5. 添加环境变量:
+   - VITE_API_URL: https://ai-platform-api.onrender.com
+6. 点击"Create Static Site"
 
-1. 安装依赖
-```bash
-cd ai-platform
-npm install
-```
+## 本地开发
 
-2. 开发环境运行
-```bash
-npm run dev
-```
+### 后端
 
-3. 生产环境构建
-```bash
-npm run build
-```
-
-### 后端项目
-
-1. 安装依赖
 ```bash
 cd ai-platform-server
 npm install
-```
-
-2. 配置环境变量
-复制.env.example为.env并填写必要的配置：
-```
-DB_HOST=localhost
-DB_PORT=3306
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-DB_DATABASE=ai_platform
-```
-
-3. 运行数据库迁移
-```bash
-npm run migration:run
-```
-
-4. 开发环境运行
-```bash
 npm run dev
 ```
 
-5. 生产环境构建和运行
+### 前端
+
 ```bash
-npm run build
-npm start
+cd ai-platform
+npm install
+npm run dev
 ```
-
-## 测试
-
-### 前端测试
-目前项目使用Vite的开发服务器进行实时测试。建议添加：
-- 单元测试 (Jest)
-- 组件测试 (React Testing Library)
-- E2E测试 (Cypress)
-
-### 后端测试
-项目已集成Selenium WebDriver用于自动化测试。建议添加：
-- 单元测试 (Jest)
-- API集成测试 (Supertest)
-- 负载测试 (Artillery)
-
-## 下一步优化建议
-
-### 前端优化
-1. 性能优化
-   - 实现组件懒加载
-   - 优化资源加载策略
-   - 添加性能监控
-
-2. 用户体验
-   - 添加骨架屏加载
-   - 优化错误处理和提示
-   - 实现离线功能支持
-
-3. 代码质量
-   - 添加单元测试覆盖
-   - 规范化组件文档
-   - 优化状态管理方案
-
-### 后端优化
-1. 架构优化
-   - 实现微服务拆分
-   - 添加缓存层
-   - 优化数据库查询性能
-
-2. 安全性
-   - 完善认证授权机制
-   - 添加请求速率限制
-   - 实现数据加密传输
-
-3. 可维护性
-   - 完善日志系统
-   - 添加监控告警
-   - 优化错误处理机制
-
-4. 扩展性
-   - 实现消息队列
-   - 添加任务调度系统
-   - 优化文件存储方案
-
-## 贡献指南
-
-1. Fork 项目
-2. 创建特性分支
-3. 提交代码
-4. 创建Pull Request
 
 ## 许可证
 
-[MIT License](LICENSE)
+MIT
+
+## 联系方式
+
+如有任何问题，请联系项目维护者。

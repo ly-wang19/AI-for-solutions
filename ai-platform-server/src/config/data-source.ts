@@ -5,10 +5,13 @@ import * as dotenv from "dotenv";
 
 dotenv.config();
 
+// 判断是否在Render环境中使用PostgreSQL
+const isProduction = process.env.NODE_ENV === 'production';
+
 export const AppDataSource = new DataSource({
-    type: "mysql",
+    type: isProduction ? "postgres" : "mysql",
     host: process.env.DB_HOST || "localhost",
-    port: parseInt(process.env.DB_PORT || "3306"),
+    port: parseInt(process.env.DB_PORT || isProduction ? "5432" : "3306"),
     username: process.env.DB_USERNAME || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_DATABASE || "ai_platform",
@@ -18,4 +21,5 @@ export const AppDataSource = new DataSource({
     entities: [Company, AIRecommendation],
     migrations: ["src/migrations/*.ts"],
     subscribers: [],
+    ssl: isProduction ? { rejectUnauthorized: false } : false,
 }); 
