@@ -53,7 +53,20 @@ export class CompanyController {
                 // 如果存在，则更新而不是创建
                 const updatedCompany = this.companyRepository.merge(existingCompany, companyData);
                 const savedCompany = await this.companyRepository.save(updatedCompany);
-                logger.info(`公司更新成功: ${savedCompany.name}`);
+                
+                // 处理可能是单个对象或数组的情况
+                if (Array.isArray(savedCompany)) {
+                    if (savedCompany.length > 0) {
+                        const firstCompany = savedCompany[0] as Company;
+                        logger.info(`公司更新成功: ${firstCompany.name}`);
+                    } else {
+                        logger.info(`公司更新成功但无法获取名称`);
+                    }
+                } else {
+                    const companyObject = savedCompany as Company;
+                    logger.info(`公司更新成功: ${companyObject.name}`);
+                }
+                
                 return res.status(200).json(savedCompany);
             }
             
@@ -68,7 +81,21 @@ export class CompanyController {
             // 创建新公司
             const company = this.companyRepository.create(companyData);
             const savedCompany = await this.companyRepository.save(company);
-            logger.info(`公司创建成功: ${savedCompany}`);
+            
+            // 处理可能是单个对象或数组的情况，使用类型断言解决TS类型问题
+            if (Array.isArray(savedCompany)) {
+                if (savedCompany.length > 0) {
+                    const firstCompany = savedCompany[0] as Company;
+                    logger.info(`公司创建成功: ${firstCompany.name}`);
+                } else {
+                    logger.info(`公司创建成功但无法获取名称`);
+                }
+            } else {
+                // 单个对象的情况
+                const companyObject = savedCompany as Company;
+                logger.info(`公司创建成功: ${companyObject.name}`);
+            }
+            
             res.status(201).json(savedCompany);
         } catch (error) {
             logger.error(`创建公司失败: ${req.body.name}`, error);
@@ -91,7 +118,20 @@ export class CompanyController {
 
             const updatedCompany = this.companyRepository.merge(company, req.body);
             const savedCompany = await this.companyRepository.save(updatedCompany);
-            logger.info(`公司更新成功: ${savedCompany.name}`);
+            
+            // 处理可能是单个对象或数组的情况
+            if (Array.isArray(savedCompany)) {
+                if (savedCompany.length > 0) {
+                    const firstCompany = savedCompany[0] as Company;
+                    logger.info(`公司更新成功: ${firstCompany.name}`);
+                } else {
+                    logger.info(`公司更新成功但无法获取名称`);
+                }
+            } else {
+                const companyObject = savedCompany as Company;
+                logger.info(`公司更新成功: ${companyObject.name}`);
+            }
+            
             res.json(savedCompany);
         } catch (error) {
             logger.error(`更新公司失败: ${req.params.name}`, error);
