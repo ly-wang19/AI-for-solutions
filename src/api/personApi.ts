@@ -522,19 +522,27 @@ ${index + 1}. ${result.title || '未知标题'}
       
       // 搜索人物照片
       console.log('搜索人物照片...');
-      const photoSearchResponse = await axios.post(
-        `${BACKEND_API_URL}/api/scraper/serper`,
-        { 
-          q: `${name} 照片`, 
-          gl: 'cn', 
-          hl: 'zh-cn', 
-          searchType: 'images', 
-          num: 5 
-        }
-      );
-      
-      const photoUrl = photoSearchResponse.data.images?.[0]?.imageUrl || '';
-      console.log('获取到照片URL:', photoUrl ? '成功' : '未找到');
+      let photoUrl = '';
+      try {
+        const photoSearchResponse = await axios.post(
+          `${BACKEND_API_URL}/api/scraper/serper`,
+          { 
+            q: `${name} 照片`, 
+            gl: 'cn', 
+            hl: 'zh-cn', 
+            searchType: 'images', 
+            num: 5 
+          },
+          {
+            timeout: 15000
+          }
+        );
+        
+        photoUrl = photoSearchResponse.data.images?.[0]?.imageUrl || '';
+        console.log('获取到照片URL:', photoUrl ? '成功' : '未找到');
+      } catch (error) {
+        console.error('照片搜索失败:', error);
+      }
       
       // 分别处理每个请求，避免Promise.all导致全部失败
       let baiduData = { data: { success: false, data: '' } };
@@ -584,21 +592,15 @@ ${index + 1}. ${result.title || '未知标题'}
           
           const [baiduWikiResult, wikipediaResult] = await Promise.all([
             axios.post(
-              SERPER_API_URL,
+              `${BACKEND_API_URL}/api/scraper/serper`,
               { q: keywordsToBaiduWiki, gl: 'cn', hl: 'zh-cn', num: 1 },
-              { 
-                headers: { 'X-API-KEY': SERPER_API_KEY },
-                timeout: 30000
-              }
+              { timeout: 30000 }
             ).catch(() => null),
             
             axios.post(
-              SERPER_API_URL,
+              `${BACKEND_API_URL}/api/scraper/serper`,
               { q: keywordsToWikipedia, gl: 'cn', hl: 'zh-cn', num: 1 },
-              { 
-                headers: { 'X-API-KEY': SERPER_API_KEY },
-                timeout: 30000
-              }
+              { timeout: 30000 }
             ).catch(() => null)
           ]);
           
@@ -1048,7 +1050,7 @@ ${index + 1}. ${result.title || '未知标题'}
         const batch = keywords.slice(i, i + batchSize);
         const batchPromises = batch.map(keyword => 
           axios.post(
-            SERPER_API_URL,
+            `${BACKEND_API_URL}/api/scraper/serper`,
             {
               q: keyword,
               gl: 'cn',
@@ -1056,10 +1058,6 @@ ${index + 1}. ${result.title || '未知标题'}
               num: 3,
             },
             {
-              headers: {
-                'X-API-KEY': SERPER_API_KEY,
-                'Content-Type': 'application/json',
-              },
               timeout: 20000
             }
           ).catch(error => {
