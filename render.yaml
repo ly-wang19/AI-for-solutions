@@ -39,7 +39,7 @@ services:
     name: ai-for-solutions
     env: static
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform && npm install && npm run build || true
+    buildCommand: cd ai-platform && npm install && (tsc -b --skipLibCheck || true) && npx vite build
     staticPublishPath: ./ai-platform/dist
     envVars:
       - key: VITE_API_URL
