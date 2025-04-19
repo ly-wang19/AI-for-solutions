@@ -4,8 +4,8 @@ services:
     name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && npm run build || true
-    startCommand: cd ai-platform-server && node dist/app.js
+    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && cd src && tsc --skipLibCheck || true
+    startCommand: cd ai-platform-server && node dist/index.js
     envVars:
       - key: NODE_ENV
         value: production
@@ -33,17 +33,6 @@ services:
           property: database
       - key: DATABASE_URL
         value: postgresql://ai_platform_tpm2_user:R0BxT3i17Nsr0Y9r8U9UhJSepw75xemK@dpg-d01kcubuibrs73at87pg-a/ai_platform_tpm2
-
-  # 前端静态站点
-  - type: web
-    name: ai-for-solutions
-    env: static
-    repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform && npm install && (tsc -b --skipLibCheck || true) && npx vite build
-    staticPublishPath: ./ai-platform/dist
-    envVars:
-      - key: VITE_API_URL
-        value: https://ai-platform-api-wwfq.onrender.com
 
 databases:
   - name: ai-platform-db
