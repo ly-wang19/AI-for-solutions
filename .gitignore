@@ -1,0 +1,2 @@
+# 忽略PyTorch大文件
+ai-platform-server/ppt_env/lib/python3.10/site-packages/torch/lib/libtorch_cpu.dylib 
