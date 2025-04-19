@@ -12,7 +12,7 @@ const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || '';
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 const SERPER_API_KEY = import.meta.env.VITE_SERPER_API_KEY || '';
 const SERPER_API_URL = 'https://google.serper.dev/search';
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
 // 类型定义
 export interface CompetitorInfo {
     name: string;
@@ -335,9 +335,6 @@ class WebScraper {
 
   public async searchWeb(query: string): Promise<SearchResultType[]> {
     try {
-      console.log(`使用Serper API搜索: ${query}`);
-      
-      // 首先尝试使用Serper API
       const response = await axios.get<SerperResponse>(`${SERPER_API_URL}`, {
         headers: {
           'X-API-KEY': SERPER_API_KEY,
@@ -345,8 +342,7 @@ class WebScraper {
         },
         params: {
           q: query
-        },
-        timeout: 5000 // 5秒超时
+        }
       });
 
       const results: SearchResultType[] = [];
@@ -385,39 +381,8 @@ class WebScraper {
 
       return results;
     } catch (error) {
-      console.error('Serper API搜索失败:', error);
-      
-      // 尝试使用后端API作为备选方案
-      try {
-        console.log('尝试使用后端API搜索...');
-        const backendApiUrl = import.meta.env.VITE_API_URL;
-        if (backendApiUrl) {
-          const apiUrl = `${backendApiUrl}/api/scraper/search?q=${encodeURIComponent(query)}`;
-          console.log(`调用后端API: ${apiUrl}`);
-          
-          const response = await axios.get(apiUrl, { timeout: 10000 });
-          if (response.data && Array.isArray(response.data.results)) {
-            return response.data.results.map((item: any) => ({
-              title: item.title || '搜索结果',
-              snippet: item.snippet || item.description || '',
-              link: item.link || '',
-              type: 'organic'
-            }));
-          }
-        }
-      } catch (backendError) {
-        console.error('后端API搜索失败:', backendError);
-      }
-      
-      // 返回一些模拟数据以避免UI崩溃
-      return [
-        {
-          title: `搜索 "${query}" 的结果`,
-          snippet: '无法连接到搜索服务，请稍后再试。',
-          link: '',
-          type: 'organic'
-        } as SearchResult
-      ];
+      console.error('搜索失败:', error);
+      return [];
     }
   }
 
@@ -645,7 +610,7 @@ class WebScraper {
     try {
       console.log(`开始请求百度百科内容: ${companyName}`);
       const response = await axios.get(
-        `${API_BASE_URL}/api/scrape/baike/${encodeURIComponent(companyName)}`
+        `http://localhost:3001/api/scrape/baike/${encodeURIComponent(companyName)}`
       );
       
       if (!response.data || !response.data.content) {
@@ -1642,7 +1607,7 @@ class CompanyDataService extends WebScraper {
     private fileParser = new FileParserService();
     private apiBaseUrl = import.meta.env.VITE_API_URL
       ? `${import.meta.env.VITE_API_URL}/api`
-      : `${API_BASE_URL}/api`;
+      : 'http://localhost:3001/api';
     private companyInfoExtractor = new CompanyInfoExtractor();
     private aiNeedsExtractor = new AINeedsExtractor();
 
@@ -1674,19 +1639,19 @@ class CompanyDataService extends WebScraper {
                 companyName,
                 `${companyName} 信息化`,
                 `${companyName} 数字化转型`,
-                // `${companyName} 员工人数`,
-                // `${companyName} 董事长`,
-                // `${companyName} 所属行业`,
-                // `${companyName} 高管`,
-                // `${companyName} AI需求`,
-                // `${companyName} 创始人 背景 行业 趋势 企业问题`,
-                // `${companyName} 创始人 信息化、数字化、AI 需求以及企业问题`,
-                // `${companyName} 高管 信息化、数字化、AI 需求以及企业问题`,
-                // `${companyName} 业务痛点`,
-                // `${companyName} 数字化需求`,
-                // `${companyName} 股吧`,
-                // `${companyName} 雪球`,
-                // `${companyName} 东方财富网`,
+                `${companyName} 员工人数`,
+                `${companyName} 董事长`,
+                `${companyName} 所属行业`,
+                `${companyName} 高管`,
+                `${companyName} AI需求`,
+                `${companyName} 创始人 背景 行业 趋势 企业问题`,
+                `${companyName} 创始人 信息化、数字化、AI 需求以及企业问题`,
+                `${companyName} 高管 信息化、数字化、AI 需求以及企业问题`,
+                `${companyName} 业务痛点`,
+                `${companyName} 数字化需求`,
+                `${companyName} 股吧`,
+                `${companyName} 雪球`,
+                `${companyName} 东方财富网`,
                 `${companyName} 同花顺`,
                 `${companyName} 维基百科`,
                 `${companyName} 百度百科`,
@@ -1801,6 +1766,7 @@ class CompanyDataService extends WebScraper {
             // }
 
             // 7. 保存到数据库
+            let saveSuccess = false;
             try {
                 // 数据验证
                 if (!result.name || !result.description) {
@@ -1830,7 +1796,7 @@ class CompanyDataService extends WebScraper {
                     businessPainPoints: (result.businessPainPoints || []).filter(Boolean),
                     aiDigitalNeeds: (result.aiDigitalNeeds || []).filter(Boolean),
                     parsedFiles: result.parsedFiles || {},
-                    knowledgeFragments: (result.knowledgeFragments || '').slice(0, 5000), // 限制长度为5000字符，避免请求体过大
+                    knowledgeFragments: (result.knowledgeFragments || '').slice(0, 10000), // 限制长度
                     dataQuality: {
                         score: result.dataQuality?.score || 0,
                         issues: result.dataQuality?.issues || []
@@ -1839,36 +1805,31 @@ class CompanyDataService extends WebScraper {
 
                 console.log('准备发送请求:', {
                     url: `${this.apiBaseUrl}/companies`,
-                    data: {
-                        ...saveData,
-                        knowledgeFragments: `${saveData.knowledgeFragments.substring(0, 100)}...(长度:${saveData.knowledgeFragments.length})`
-                    }
+                    data: saveData
                 });
 
                 try {
                     const response = await axios.post(`${this.apiBaseUrl}/companies`, saveData, {
-                        timeout: 30000, // 增加超时时间到30秒
+                        timeout: 10000,
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json'
-                        },
-                        maxContentLength: 10 * 1024 * 1024, // 设置最大内容长度为10MB
-                        maxBodyLength: 10 * 1024 * 1024     // 设置最大请求体长度为10MB
+                        }
                     });
                     
                     if (response.status !== 200 && response.status !== 201) {
-                        throw new Error(`保存失败: ${response.statusText}`);
+                        console.warn(`响应状态不是成功：${response.status} ${response.statusText}`);
+                    } else {
+                        console.log(`公司数据已保存到数据库: ${companyName}`);
+                        saveSuccess = true;
                     }
-
-                    console.log(`公司数据已保存到数据库: ${companyName}`);
-                    return result;
-                } catch (error: any) {
-                    console.error('保存公司数据失败:', error);
-                    if (error.response) {
+                } catch (saveError: any) {
+                    console.error('保存公司数据失败:', saveError);
+                    if (saveError.response) {
                         console.error('错误详情:', {
-                            status: error.response.status,
-                            statusText: error.response.statusText,
-                            data: error.response.data,
+                            status: saveError.response.status,
+                            statusText: saveError.response.statusText,
+                            data: saveError.response.data,
                             requestData: {
                                 name: result.name,
                                 industry: result.industry,
@@ -1877,61 +1838,45 @@ class CompanyDataService extends WebScraper {
                         });
                     }
                     
-                    // 如果是服务器错误，尝试使用简化的数据再次提交
-                    if (error.response && error.response.status === 500) {
-                        console.log('尝试使用简化数据重新提交...');
+                    // 尝试使用简化数据重新提交
+                    console.log('尝试使用简化数据重新提交...');
+                    try {
+                        // 创建简化版本的数据
                         const simplifiedData = {
                             name: result.name,
-                            description: result.description,
+                            description: result.description.substring(0, 500), // 限制长度
                             industry: result.industry || '未知行业',
                             size: result.size || '未知规模',
-                            employeeCount: result.employeeCount || 0,
-                            location: result.location || '未知',
-                            founded: result.founded || '未知',
-                            website: result.website || '',
-                            businessPainPoints: (result.businessPainPoints || []).filter(Boolean),
-                            aiDigitalNeeds: (result.aiDigitalNeeds || []).filter(Boolean),
-                            dataQuality: {
-                                score: result.dataQuality?.score || 0,
-                                issues: result.dataQuality?.issues || []
-                            }
+                            businessPainPoints: (result.businessPainPoints || []).slice(0, 3),
+                            aiDigitalNeeds: (result.aiDigitalNeeds || []).slice(0, 3)
                         };
                         
-                        try {
-                            const retryResponse = await axios.post(`${this.apiBaseUrl}/companies`, simplifiedData, {
-                                timeout: 30000,
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json'
-                                }
-                            });
-                            
-                            if (retryResponse.status === 200 || retryResponse.status === 201) {
-                                console.log('使用简化数据保存成功');
-                                return result;
+                        const simplifiedResponse = await axios.post(`${this.apiBaseUrl}/companies`, simplifiedData, {
+                            timeout: 5000,
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
                             }
-                        } catch (retryError) {
-                            console.error('使用简化数据保存失败:', retryError);
+                        });
+                        
+                        if (simplifiedResponse.status === 200 || simplifiedResponse.status === 201) {
+                            console.log('使用简化数据保存成功');
+                            saveSuccess = true;
                         }
+                    } catch (simplifiedError: any) {
+                        console.error('使用简化数据保存失败:', simplifiedError);
+                        // 继续执行，不中断流程
                     }
-                    
-                    throw new Error(`保存公司数据失败: ${error.message}`);
                 }
+                
+                // 无论保存成功与否，都继续返回结果
+                console.log(`保存${saveSuccess ? '成功' : '失败'}，继续返回结果`);
+                return result;
             } catch (error: any) {
-                console.error('保存公司数据失败:', error);
-                if (error.response) {
-                    console.error('错误详情:', {
-                        status: error.response.status,
-                        statusText: error.response.statusText,
-                        data: error.response.data,
-                        requestData: {
-                            name: result.name,
-                            industry: result.industry,
-                            size: result.size
-                        }
-                    });
-                }
-                throw new Error(`保存公司数据失败: ${error.message}`);
+                console.error('数据保存过程中出错:', error);
+                // 继续返回结果，而不是抛出异常
+                console.log('即使保存失败，也返回处理好的数据');
+                return result;
             }
         } catch (error: any) {
             console.error('数据抓取失败:', error);
@@ -1984,7 +1929,7 @@ class AIRecommendationService {
     private dbPromise: Promise<IDBPDatabase<CompanyDBSchema>>;
     private apiBaseUrl = import.meta.env.VITE_API_URL
       ? `${import.meta.env.VITE_API_URL}/api`
-      : `${API_BASE_URL}/api`;
+      : 'http://localhost:3001/api';
 
     constructor() {
         this.dbPromise = openDB<CompanyDBSchema>(DB_NAME, 1);
@@ -2060,33 +2005,10 @@ class AIRecommendationService {
 
         // 4. 保存推荐方案到数据库
         try {
-            console.log('准备保存的推荐方案:', JSON.stringify({
-                ...recommendationsWithImpact[0],
-                implementation: '...(省略)', 
-                solution: '...(省略)' 
-            }, null, 2));
-            
-            // 限制请求体大小
-            const trimmedRecommendations = recommendationsWithImpact.map(rec => ({
-                ...rec,
-                implementation: typeof rec.implementation === 'string' 
-                    ? rec.implementation.slice(0, 2000) 
-                    : rec.implementation,
-                solution: rec.solution.slice(0, 2000)
-            }));
-            
+            console.log('准备保存的推荐方案:', JSON.stringify(recommendationsWithImpact, null, 2));
             const saveResponse = await axios.post(
                 `${this.apiBaseUrl}/companies/${encodeURIComponent(companyInfo.name)}/recommendations`,
-                trimmedRecommendations,
-                {
-                    timeout: 30000, // 增加超时时间到30秒
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    maxContentLength: 5 * 1024 * 1024, // 设置最大内容长度为5MB
-                    maxBodyLength: 5 * 1024 * 1024     // 设置最大请求体长度为5MB
-                }
+                recommendationsWithImpact
             );
             console.log('保存推荐方案响应:', saveResponse.data);
             console.log('推荐方案已保存到数据库');
@@ -2096,53 +2018,9 @@ class AIRecommendationService {
             if (axios.isAxiosError(error)) {
                 console.error('错误详情:', error.response?.data);
                 console.error('请求 URL:', error.config?.url);
-                console.error('请求状态码:', error.response?.status);
-                
-                // 如果是服务器错误，尝试使用极简化的数据再次提交
-                if (error.response?.status === 500) {
-                    console.log('尝试使用极简化数据重新保存推荐方案...');
-                    try {
-                        // 极简化推荐数据
-                        const ultraSimplifiedRecommendations = recommendationsWithImpact.map(rec => ({
-                            id: rec.id || this.generateId(rec.scenario),
-                            scenario: rec.scenario.slice(0, 200),
-                            solution: rec.solution.slice(0, 200),
-                            benefits: rec.benefits.slice(0, 3).map(b => b.slice(0, 100)),
-                            implementation: typeof rec.implementation === 'string' 
-                                ? rec.implementation.slice(0, 200) 
-                                : typeof rec.implementation === 'object' && rec.implementation 
-                                  ? (rec.implementation as string[]).length > 0
-                                    ? (rec.implementation as string[])[0].slice(0, 200)
-                                    : '实施步骤'
-                                  : '实施步骤',
-                            predictedImpact: {
-                                efficiency: rec.predictedImpact.efficiency,
-                                costReduction: rec.predictedImpact.costReduction,
-                                roiMonths: rec.predictedImpact.roiMonths
-                            },
-                            confidence: rec.confidence
-                        }));
-                        
-                        const retryResponse = await axios.post(
-                            `${this.apiBaseUrl}/companies/${encodeURIComponent(companyInfo.name)}/recommendations`,
-                            ultraSimplifiedRecommendations.slice(0, 3), // 只保存前三个推荐
-                            {
-                                timeout: 30000,
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json'
-                                }
-                            }
-                        );
-                        console.log('使用极简化数据保存成功:', retryResponse.status);
-                    } catch (retryError) {
-                        console.error('使用极简化数据保存失败:', retryError);
-                    }
-                }
+                console.error('请求数据:', error.config?.data);
             }
-            // 即使保存失败，也返回生成的推荐方案
-            console.log('返回未保存的推荐方案');
-            return recommendationsWithImpact;
+            throw new Error('保存推荐方案失败: ' + (error instanceof Error ? error.message : '未知错误'));
         }
     }
 
@@ -2435,12 +2313,12 @@ class AIRecommendationService {
 //     2. 生成公司AI提质增效平台
 // }
 
-
+const API_BASE_URL = 'http://localhost:3001/api';
 
 class ExportService {
   async exportToWord(company: CompanySearchResult, recommendations: AIRecommendation[]) {
       const response = await axios.post(
-          `${API_BASE_URL}/api/export/word`,
+          `${API_BASE_URL}/export/word`,
           { company, recommendations },
           { responseType: 'blob' }
       );
@@ -2449,7 +2327,7 @@ class ExportService {
 
   async exportToPPT(company: CompanySearchResult, recommendations: AIRecommendation[]) {
       const response = await axios.post(
-          `${API_BASE_URL}/api/export/ppt`,
+          `${API_BASE_URL}/export/ppt`,
           { company, recommendations },
           { responseType: 'blob' }
       );

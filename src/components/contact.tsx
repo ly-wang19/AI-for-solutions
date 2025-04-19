@@ -313,7 +313,7 @@ const ContactPage = () => {
                           电子邮箱
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          contact@aisolutions.com
+                          wly999666@gmail.com
                         </Typography>
                       </Box>
                     </ContactCard>
@@ -335,7 +335,7 @@ const ContactPage = () => {
                           联系电话
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          +86 10 8888 8888
+                          +86 17796370110
                         </Typography>
                       </Box>
                     </ContactCard>
@@ -357,7 +357,7 @@ const ContactPage = () => {
                           办公地址
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          北京市海淀区中关村大街100号科技大厦A座10层
+                          深圳市南山区
                         </Typography>
                       </Box>
                     </ContactCard>
