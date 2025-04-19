@@ -3,6 +3,14 @@
 
 console.log('开始加载后端服务...');
 
+// 尝试运行编译脚本
+try {
+  console.log('尝试运行编译脚本...');
+  require('./compile.js');
+} catch (compileError) {
+  console.error('编译脚本执行失败:', compileError);
+}
+
 try {
   // 尝试加载index.js
   console.log('尝试加载 dist/index.js');
@@ -20,8 +28,12 @@ try {
     // 最后的备用方案：启动一个简单的Express服务器
     console.log('启动最小化Express服务...');
     const express = require('express');
+    const cors = require('cors');
     const app = express();
     const port = process.env.PORT || 10000;
+    
+    app.use(cors());
+    app.use(express.json());
     
     app.get('/', (req, res) => {
       res.json({
