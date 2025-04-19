@@ -1,4 +1,6 @@
+// @ts-ignore
 import express from 'express';
+// @ts-ignore
 import cors from 'cors';
 import companyRouter from './routes/company';
 import { recommendationRouter } from './routes/recommendation';
@@ -12,6 +14,7 @@ const app = express();
 const allowedOrigins = [
   'http://localhost:5173', // 本地开发环境
   'https://enterprise-ai-solution-generator.onrender.com', // Render上的前端应用
+  'https://ai-for-solutions.onrender.com', 
 ];
 
 app.use(cors({
