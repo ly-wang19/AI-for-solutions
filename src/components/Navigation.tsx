@@ -1,6 +1,8 @@
-import { AppBar, Toolbar, Typography, Button, Container, useTheme } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Container, useTheme, IconButton, Drawer, List, ListItem, ListItemText, useMediaQuery } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router-dom';
+import MenuIcon from '@mui/icons-material/Menu';
+import { useState } from 'react';
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
@@ -37,8 +39,58 @@ const StyledLink = styled(RouterLink)({
   fontWeight: 500,
 });
 
+const DrawerLink = styled(RouterLink)({
+  textDecoration: 'none',
+  color: 'inherit',
+  width: '100%',
+  display: 'block',
+  padding: '12px 16px',
+});
+
 const Navigation = () => {
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const toggleDrawer = (open: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
+    if (
+      event.type === 'keydown' &&
+      ((event as React.KeyboardEvent).key === 'Tab' || (event as React.KeyboardEvent).key === 'Shift')
+    ) {
+      return;
+    }
+    setDrawerOpen(open);
+  };
+
+  const navigationItems = [
+    { text: '首页', path: '/' },
+    { text: 'AI搜客户', path: '/ai-person-search' },
+    { text: 'AI搜行业引擎', path: '/report-generator' },
+    { text: 'AI解决方案', path: '/solutions' },
+    { text: '联系我们', path: '/contact' },
+  ];
+
+  const drawerContent = (
+    <List sx={{ width: 250 }}>
+      {navigationItems.map((item) => (
+        <ListItem 
+          button 
+          key={item.text}
+          onClick={toggleDrawer(false)}
+          sx={{ 
+            py: 1.5,
+            '&:hover': {
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+            }
+          }}
+        >
+          <DrawerLink to={item.path}>
+            <ListItemText primary={item.text} />
+          </DrawerLink>
+        </ListItem>
+      ))}
+    </List>
+  );
 
   return (
     <StyledAppBar elevation={0}>
@@ -61,30 +113,37 @@ const Navigation = () => {
             }}
           >
             <StyledLink to="/">
-            企业级AI解决方案
+              企业级AI解决方案
             </StyledLink>
           </Typography>
-          <NavButton>
-            <StyledLink to="/">首页</StyledLink>
-          </NavButton>
-          {/* <NavButton>
-            <StyledLink to="/ai-search-comparator"> I搜索对比</StyledLink>
-          </NavButton> */}
-          <NavButton>
-            <StyledLink to="/ai-person-search">AI搜客户</StyledLink>
-          </NavButton>
-          <NavButton>
-            <StyledLink to="/report-generator">AI搜行业引擎</StyledLink>
-          </NavButton>
-          <NavButton>
-            <StyledLink to="/solutions">AI解决方案</StyledLink>
-          </NavButton>
-          {/* <NavButton>
-            <StyledLink to="/cases">成功案例</StyledLink>
-          </NavButton> */}
-          <NavButton>
-            <StyledLink to="/contact">联系我们</StyledLink>
-          </NavButton>
+
+          {isMobile ? (
+            <>
+              <IconButton
+                edge="end"
+                color="inherit"
+                aria-label="menu"
+                onClick={toggleDrawer(true)}
+              >
+                <MenuIcon />
+              </IconButton>
+              <Drawer
+                anchor="right"
+                open={drawerOpen}
+                onClose={toggleDrawer(false)}
+              >
+                {drawerContent}
+              </Drawer>
+            </>
+          ) : (
+            <>
+              {navigationItems.map((item) => (
+                <NavButton key={item.text}>
+                  <StyledLink to={item.path}>{item.text}</StyledLink>
+                </NavButton>
+              ))}
+            </>
+          )}
         </Toolbar>
       </Container>
     </StyledAppBar>

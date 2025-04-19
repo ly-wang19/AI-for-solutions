@@ -197,12 +197,12 @@ const Solutions = () => {
     return (
         <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
             <Navigation />
-            <Box sx={{ pt: 12, pb: 6 }}>
+            <Box sx={{ pt: { xs: 10, sm: 12 }, pb: { xs: 4, sm: 6 } }}>
                 <Container maxWidth="lg">
                     <Fade in timeout={800}>
-                        <Box sx={{ mb: 6, textAlign: 'center' }}>
+                        <Box sx={{ mb: { xs: 4, sm: 6 }, textAlign: 'center' }}>
                             <Typography 
-                                variant="h4" 
+                                variant={isMobile ? 'h5' : 'h4'} 
                                 gutterBottom
                                 sx={{ fontWeight: 600, color: theme.palette.text.primary }}
                             >
@@ -211,19 +211,19 @@ const Solutions = () => {
                             <Typography 
                                 variant="subtitle1" 
                                 color="text.secondary"
-                                sx={{ maxWidth: 700, mx: 'auto', mt: 2, fontWeight: 300 }}
+                                sx={{ maxWidth: 700, mx: 'auto', mt: 2, fontWeight: 300, px: { xs: 2, sm: 0 } }}
                             >
                                 企业级AI解决方案智能导航系统
                             </Typography>
                         </Box>
                     </Fade>
 
-                    <Grid container spacing={4}>
+                    <Grid container spacing={isMobile ? 2 : 4}>
                         <Grid item xs={12}>
                             <Grow in timeout={1000}>
                                 <Box 
                                     sx={{ 
-                                        p: 4,
+                                        p: { xs: 2, sm: 4 },
                                         borderRadius: 2,
                                         background: `linear-gradient(135deg, ${theme.palette.background.paper} 0%, ${theme.palette.grey[50]} 100%)`,
                                         boxShadow: theme.shadows[2]
@@ -245,7 +245,7 @@ const Solutions = () => {
                                 <Grow in timeout={1200}>
                                     <Box 
                                         sx={{ 
-                                            p: 4,
+                                            p: { xs: 2, sm: 4 },
                                             borderRadius: 2,
                                             background: `linear-gradient(135deg, ${theme.palette.background.paper} 0%, ${theme.palette.grey[50]} 100%)`,
                                             boxShadow: theme.shadows[2]
@@ -254,98 +254,118 @@ const Solutions = () => {
                                         <ResultTabs 
                                             companyInfo={companyInfo} 
                                             aiRecommendations={aiRecommendations}
-                                            chartData={chartData}
                                         />
                                     </Box>
                                 </Grow>
                             </Grid>
                         )}
-                    </Grid>
 
-                    {companyInfo && (
-                        <Box sx={{ mt: 6 }}>
-                            <Fade in timeout={1500}>
-                                <Stack
-                                    direction={{ xs: 'column', md: 'row' }}
-                                    spacing={2}
-                                    justifyContent="center"
-                                    alignItems="center"
-                                    sx={{ mb: 4 }}
-                                >
-                                    <Button
-                                        variant="contained"
-                                        startIcon={<SaveIcon />}
-                                        size="large"
-                                        onClick={handleExportWord}
-                                        disabled={isWordLoading}
-                                        sx={{
-                                            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                                            '&:hover': {
-                                                background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-                                            },
+                        {aiRecommendations.length > 0 && (
+                            <Grid item xs={12}>
+                                <Grow in timeout={1400}>
+                                    <Box 
+                                        sx={{ 
+                                            p: { xs: 2, sm: 4 },
+                                            borderRadius: 2,
+                                            background: `linear-gradient(135deg, ${theme.palette.background.paper} 0%, ${theme.palette.grey[50]} 100%)`,
+                                            boxShadow: theme.shadows[2]
                                         }}
                                     >
-                                        {isWordLoading ? '导出中...' : '导出方案(Word)'}
-                                    </Button>
-                                    <Button
-                                        variant="contained"
-                                        startIcon={<CloudDownloadIcon />}
-                                        size="large"
-                                        onClick={handleExportPPT}
-                                        disabled={isPPTLoading}
-                                        sx={{
-                                            background: `linear-gradient(135deg, ${theme.palette.secondary.main} 0%, ${theme.palette.secondary.dark} 100%)`,
-                                            '&:hover': {
-                                                background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.secondary.main} 100%)`,
-                                            },
-                                        }}
-                                    >
-                                        {isPPTLoading ? '导出中...' : '导出方案(PPT)'}
-                                    </Button>
-                                    {companyInfo && aiRecommendations && (
-                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+                                        <Typography variant={isMobile ? 'h6' : 'h5'} sx={{ mb: 2, fontWeight: 600 }}>
+                                            解决方案导出
+                                        </Typography>
+                                        <Divider sx={{ mb: 3 }} />
+                                        
+                                        <Stack 
+                                            direction={isMobile ? 'column' : 'row'} 
+                                            spacing={isMobile ? 2 : 3} 
+                                            sx={{ 
+                                                mb: 4, 
+                                                justifyContent: 'center', 
+                                                alignItems: 'center',
+                                                flexWrap: isMobile ? 'nowrap' : 'wrap'
+                                            }}
+                                        >
                                             <Button
                                                 variant="contained"
-                                                startIcon={<ShareIcon />}
-                                                onClick={handleShare}
+                                                color="primary"
+                                                startIcon={<CloudDownloadIcon />}
+                                                onClick={handleExportWord}
+                                                disabled={isWordLoading}
+                                                fullWidth={isMobile}
                                                 sx={{
-                                                    background: `linear-gradient(135deg, #4a6cf7 0%, #6a8dff 100%)`,
-                                                    '&:hover': {
-                                                        background: `linear-gradient(135deg, #6a8dff 0%, #4a6cf7 100%)`,
-                                                    },
+                                                    py: 1.5,
+                                                    fontWeight: 600,
+                                                    width: isMobile ? '100%' : 'auto',
                                                 }}
                                             >
-                                                分享方案
+                                                {isWordLoading ? '正在导出...' : '导出Word文档'}
                                             </Button>
-                                        </Box>
-                                    )}
-                                    <Button
-                                        variant="contained"
-                                        startIcon={<SupportAgentIcon />}
-                                        size="large"
-                                        sx={{
-                                            background: `linear-gradient(135deg, ${theme.palette.success.dark} 0%, ${theme.palette.success.main} 100%)`,
-                                            '&:hover': {
-                                                background: `linear-gradient(135deg, ${theme.palette.success.main} 0%, ${theme.palette.success.dark} 100%)`,
-                                            },
-                                        }}
-                                    >
-                                        专家咨询
-                                    </Button>
-                                </Stack>
-                            </Fade>
-                        </Box>
-                    )}
+                                            
+                                            <Button
+                                                variant="contained"
+                                                color="secondary"
+                                                startIcon={<CloudDownloadIcon />}
+                                                onClick={handleExportPPT}
+                                                disabled={isPPTLoading}
+                                                fullWidth={isMobile}
+                                                sx={{
+                                                    py: 1.5,
+                                                    fontWeight: 600,
+                                                    width: isMobile ? '100%' : 'auto',
+                                                }}
+                                            >
+                                                {isPPTLoading ? '正在导出...' : '导出PPT演示'}
+                                            </Button>
+                                            
+                                            <Button
+                                                variant="outlined"
+                                                color="primary"
+                                                startIcon={<ShareIcon />}
+                                                onClick={handleShare}
+                                                fullWidth={isMobile}
+                                                sx={{
+                                                    py: 1.5,
+                                                    fontWeight: 600,
+                                                    width: isMobile ? '100%' : 'auto',
+                                                }}
+                                            >
+                                                分享解决方案
+                                            </Button>
+                                            
+                                            <Button
+                                                variant="outlined"
+                                                color="secondary"
+                                                startIcon={<SupportAgentIcon />}
+                                                onClick={() => navigate('/contact')}
+                                                fullWidth={isMobile}
+                                                sx={{
+                                                    py: 1.5,
+                                                    fontWeight: 600,
+                                                    width: isMobile ? '100%' : 'auto',
+                                                }}
+                                            >
+                                                咨询专家
+                                            </Button>
+                                        </Stack>
+                                    </Box>
+                                </Grow>
+                            </Grid>
+                        )}
+                    </Grid>
                 </Container>
             </Box>
+
             <Snackbar 
                 open={snackbar.open} 
                 autoHideDuration={6000} 
-                onClose={() => setSnackbar({ ...snackbar, open: false })}
+                onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             >
                 <Alert 
-                    onClose={() => setSnackbar({ ...snackbar, open: false })} 
+                    onClose={() => setSnackbar(prev => ({ ...prev, open: false }))} 
                     severity={snackbar.severity}
+                    variant="filled"
                     sx={{ width: '100%' }}
                 >
                     {snackbar.message}

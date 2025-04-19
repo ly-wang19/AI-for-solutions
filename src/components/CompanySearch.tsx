@@ -12,6 +12,8 @@ import {
     Stepper,
     Step,
     StepLabel,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
@@ -36,10 +38,7 @@ const StyledTextField = styled(TextField)({
 });
 
 interface Props {
-    onSearch: (query: string, files: File[]) => Promise<{
-        companyInfo: CompanySearchResult;
-        aiRecommendations: AIRecommendation[];
-    } | null>;
+    onSearch: (query: string, files: File[]) => Promise<void>;
     isLoading: boolean;
     searchQuery: string;
     setSearchQuery: (query: string) => void;
@@ -59,149 +58,18 @@ const CompanySearch = React.memo<Props>(({ onSearch, isLoading, searchQuery, set
     const [currentProgressStep, setCurrentProgressStep] = useState(0);
     const [isSolutionGenerated, setIsSolutionGenerated] = useState(false);
     const navigate = useNavigate();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const apiBaseUrl = import.meta.env.VITE_API_URL
-            ? `${import.meta.env.VITE_API_URL}/api`
-            : 'http://localhost:3001/api';
         if (searchQuery.trim()) {
             try {
-                setIsGenerating(true);
-                setCurrentProgressStep(0); // 重置进度
-                
-                // 调用搜索函数
-                console.log('开始搜索公司:', searchQuery.trim());
-                setCurrentProgressStep(1); // 收集企业信息
-                let searchResult = await onSearch(searchQuery.trim(), files);
-                console.log('搜索结果:', searchResult);
-                
-                if (!searchResult) {
-                    console.log('搜索失败，尝试从后端API获取数据...');
-                    try {
-                        const encodedCompanyName = encodeURIComponent(searchQuery.trim());
-                        console.log('encodedCompanyName:', encodedCompanyName); 
-                        // 从后端API获取公司信息
-                        const companyResponse = await axios.get(`${apiBaseUrl}/companies/${encodedCompanyName}`, {
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json'
-                            }
-                        });
-
-                        // 检查响应是否为JSON
-                        if (typeof companyResponse.data === 'string' && companyResponse.data.includes('<!doctype html>')) {
-                            throw new Error('后端API返回了HTML而不是JSON数据，请检查后端服务是否正常运行');
-                        }
-
-                        if (companyResponse.data) {
-                            console.log('从后端获取到公司信息:', companyResponse.data);
-                            
-                            // 获取公司的推荐方案
-                            setCurrentProgressStep(2); // 分析业务需求
-                            const recommendationsResponse = await axios.get(`${apiBaseUrl}/companies/${encodedCompanyName}/recommendations`, {
-                                headers: {
-                                    'Accept': 'application/json',
-                                    'Content-Type': 'application/json'
-                                }
-                            });
-
-                            // 检查响应是否为JSON
-                            if (typeof recommendationsResponse.data === 'string' && recommendationsResponse.data.includes('<!doctype html>')) {
-                                throw new Error('后端API返回了HTML而不是JSON数据，请检查后端服务是否正常运行');
-                            }
-                            
-                            searchResult = {
-                                companyInfo: companyResponse.data,
-                                aiRecommendations: recommendationsResponse.data || []
-                            };
-                        } else {
-                            console.error('后端API中也没有找到相关数据');
-                            return;
-                        }
-                    } catch (apiError) {
-                        console.error('从后端API获取数据失败:', apiError);
-                        if (axios.isAxiosError(apiError)) {
-                            if (apiError.response) {
-                                console.error('API响应状态:', apiError.response.status);
-                                console.error('API响应数据:', apiError.response.data);
-                            } else if (apiError.request) {
-                                console.error('没有收到API响应:', apiError.request);
-                            } else {
-                                console.error('API请求配置错误:', apiError.message);
-                            }
-                        }
-                        return;
-                    }
-                }
-
-                if (!searchResult.companyInfo) {
-                    console.error('搜索失败：未获取到公司信息');
-                    return;
-                }
-
-                if (!searchResult.aiRecommendations || searchResult.aiRecommendations.length === 0) {
-                    console.error('搜索失败：未获取到AI推荐');
-                    return;
-                }
-                
-                console.log('搜索完成，开始生成解决方案');
-                console.log('公司信息:', searchResult.companyInfo);
-                console.log('AI推荐:', searchResult.aiRecommendations);
-                
-                setCurrentProgressStep(3); // AI场景推荐
-                
-                // 生成唯一的解决方案ID
-                const solutionId = `${searchResult.companyInfo.name}_${Date.now()}`;
-                console.log('生成的solutionId:', solutionId);
-                
-                // 将解决方案数据保存到localStorage
-                const solutionData = {
-                    companyInfo: searchResult.companyInfo,
-                    recommendations: searchResult.aiRecommendations,
-                    generatedAt: new Date().toISOString()
-                };
-                
-                localStorage.setItem(`solution_${solutionId}`, JSON.stringify(solutionData));
-                console.log('保存到localStorage的solutionData:', solutionData);
-
-                try {
-                    // 生成解决方案
-                    console.log('开始调用AI生成解决方案...');
-                    setCurrentProgressStep(3); // 保持在AI场景推荐步骤
-                    const generatedSolution = await aiSolutionService.generateAISolution(
-                        searchResult.companyInfo,
-                        searchResult.aiRecommendations
-                    );
-                    
-                    if (!generatedSolution) {
-                        throw new Error('生成解决方案失败：未获取到生成的解决方案');
-                    }
-                    
-                    console.log('解决方案生成成功:', generatedSolution);
-                    setIsSolutionGenerated(true); // 标记方案已生成
-                    setCurrentProgressStep(4); // 只有在方案生成成功后，才进入制定AI方案步骤
-                    
-                    // 保存生成的解决方案
-                    localStorage.setItem(`generated_solution_${solutionId}`, JSON.stringify(generatedSolution));
-                    console.log('保存到localStorage的generatedSolution:', generatedSolution);
-                    
-                    // 在新标签页打开静态页面
-                    const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
-                    console.log('打开静态页面的URL:', staticPageUrl);
-                    window.open(staticPageUrl, '_blank');
-                    
-                } catch (error) {
-                    console.error('生成解决方案失败:', error);
-                    throw error; // 重新抛出错误以便上层捕获
-                }
-                
+                // 调用父组件提供的搜索函数
+                await onSearch(searchQuery.trim(), files);
             } catch (error) {
-                console.error('处理解决方案失败:', error);
-                // 这里可以添加错误提示UI
-            } finally {
-                setIsGenerating(false);
+                console.error('搜索处理失败:', error);
             }
         }
     };
@@ -219,7 +87,8 @@ const CompanySearch = React.memo<Props>(({ onSearch, isLoading, searchQuery, set
                 onSubmit={handleSubmit}
                 sx={{
                     display: 'flex',
-                    gap: 2,
+                    flexDirection: isMobile ? 'column' : 'row',
+                    gap: isMobile ? 1 : 2,
                     width: '100%',
                     maxWidth: '800px',
                     mx: 'auto',
@@ -233,78 +102,97 @@ const CompanySearch = React.memo<Props>(({ onSearch, isLoading, searchQuery, set
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     disabled={isLoading || isGenerating}
+                    sx={{ mb: isMobile ? 1 : 0 }}
                 />
-                <input
-                    accept=".pdf,.doc,.docx,.txt"
-                    style={{ display: 'none' }}
-                    id="file-upload"
-                    type="file"
-                    multiple
-                    onChange={handleFileChange}
-                />
-                <label htmlFor="file-upload">
-                    <Tooltip title="上传文件">
-                        <IconButton
-                            component="span"
-                            disabled={isLoading || isGenerating}
-                            sx={{
-                                color: 'primary.main',
-                                '&:hover': {
-                                    color: 'primary.dark',
-                                },
-                            }}
-                        >
-                            <AttachFileIcon />
-                        </IconButton>
-                    </Tooltip>
-                </label>
-                <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    disabled={isLoading || isGenerating}
-                    startIcon={isLoading || isGenerating ? (
-                        <CircularProgress size={18} />
-                    ) : (
-                        <SearchIcon fontSize="small" />
-                    )}
-                    sx={{
-                        minWidth: '200px',
-                        borderRadius: '24px',
-                        background: `linear-gradient(135deg, #4a6cf7 0%, #6a8dff 100%)`,
-                        '&:hover': {
-                            background: `linear-gradient(135deg, #6a8dff 0%, #4a6cf7 100%)`,
-                        },
-                    }}
-                >
-                    {isLoading ? '分析中...' : isGenerating ? '生成方案中...' : '生成解决方案'}
-                </Button>
+                <Box sx={{ 
+                    display: 'flex', 
+                    flexDirection: 'row', 
+                    justifyContent: isMobile ? 'space-between' : 'flex-start'
+                }}>
+                    <input
+                        accept=".pdf,.doc,.docx,.txt"
+                        style={{ display: 'none' }}
+                        id="file-upload"
+                        type="file"
+                        multiple
+                        onChange={handleFileChange}
+                    />
+                    <label htmlFor="file-upload">
+                        <Tooltip title="上传文件">
+                            <IconButton
+                                component="span"
+                                disabled={isLoading || isGenerating}
+                                sx={{
+                                    bgcolor: 'rgba(0, 0, 0, 0.04)',
+                                    borderRadius: '50%',
+                                    mr: 1,
+                                    '&:hover': {
+                                        bgcolor: 'rgba(0, 0, 0, 0.08)',
+                                    },
+                                }}
+                            >
+                                <AttachFileIcon />
+                            </IconButton>
+                        </Tooltip>
+                    </label>
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        disabled={!searchQuery.trim() || isLoading || isGenerating}
+                        startIcon={isLoading ? <CircularProgress size={20} color="inherit" /> : <SearchIcon />}
+                        sx={{
+                            borderRadius: '24px',
+                            px: 3,
+                            minWidth: isMobile ? '120px' : '140px',
+                        }}
+                    >
+                        {isLoading ? '正在分析...' : '查询'}
+                    </Button>
+                </Box>
             </Box>
-            
-            {(isLoading || isGenerating) && (
-                <Box sx={{ width: '100%', mt: 3 }}>
-                    <Stepper activeStep={currentProgressStep} alternativeLabel>
+
+            {files.length > 0 && (
+                <Box sx={{ mb: 2, px: 2 }}>
+                    <Typography variant="body2" color="text.secondary">
+                        已上传 {files.length} 个文件:
+                    </Typography>
+                    <Box component="ul" sx={{ m: 0, pl: 2 }}>
+                        {files.map((file, index) => (
+                            <Typography 
+                                component="li" 
+                                variant="body2" 
+                                color="text.secondary" 
+                                key={index}
+                                sx={{ 
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    maxWidth: '100%'
+                                }}
+                            >
+                                {file.name}
+                            </Typography>
+                        ))}
+                    </Box>
+                </Box>
+            )}
+
+            {isLoading && (
+                <Box sx={{ width: '100%', mt: 2 }}>
+                    <Stepper activeStep={currentStep} alternativeLabel={!isMobile}>
                         {steps.map((label, index) => (
-                            <Step key={label} completed={index < currentProgressStep || (index === 3 && isSolutionGenerated)}>
-                                <StepLabel>{label}</StepLabel>
+                            <Step key={label}>
+                                <StepLabel sx={{ 
+                                    '& .MuiStepLabel-label': {
+                                        fontSize: isMobile ? '0.75rem' : '0.875rem'
+                                    }
+                                }}>
+                                    {isMobile ? (index === currentStep ? label : '') : label}
+                                </StepLabel>
                             </Step>
                         ))}
                     </Stepper>
-                    <Box sx={{ width: '100%', mt: 2 }}>
-                        <LinearProgress 
-                            variant="determinate" 
-                            value={isSolutionGenerated ? 100 : (currentProgressStep + 1) * 25} 
-                            sx={{ height: 8, borderRadius: 4 }}
-                        />
-                        <Typography 
-                            variant="body2" 
-                            color="text.secondary" 
-                            align="center" 
-                            sx={{ mt: 1 }}
-                        >
-                            {isSolutionGenerated ? '方案生成完成' : `${steps[currentProgressStep]}中...`}
-                        </Typography>
-                    </Box>
+                    <LinearProgress sx={{ mt: 2 }} />
                 </Box>
             )}
         </Box>

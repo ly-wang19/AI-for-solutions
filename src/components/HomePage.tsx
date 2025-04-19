@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 const HomePage = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isSmallMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const features = [
     {
@@ -82,7 +83,7 @@ const HomePage = () => {
         <Box>
           <Box 
             sx={{ 
-              padding: '6rem 0 2rem', 
+              padding: { xs: '5rem 0 1.5rem', sm: '6rem 0 2rem' },
               background: `linear-gradient(135deg, ${theme.palette.primary.dark} 20%, ${theme.palette.primary.main} 80%)`,
               color: theme.palette.primary.contrastText,
               position: 'relative',
@@ -113,7 +114,8 @@ const HomePage = () => {
                       mb: 3, 
                       opacity: 0.95, 
                       fontWeight: 300,
-                      color: 'rgba(255,255,255,0.9)'
+                      color: 'rgba(255,255,255,0.9)',
+                      px: { xs: 2, sm: 0 }
                     }}
                   >
                     输入公司名称，获取定制化AI提升方案
@@ -122,9 +124,9 @@ const HomePage = () => {
                     variant="contained"
                     size="large"
                     sx={{
-                      minWidth: 200,
-                      py: 1.5,
-                      fontSize: '1.1rem',
+                      minWidth: { xs: 150, sm: 200 },
+                      py: { xs: 1, sm: 1.5 },
+                      fontSize: { xs: '1rem', sm: '1.1rem' },
                       fontWeight: 600,
                       borderRadius: 2,
                       background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
@@ -145,12 +147,12 @@ const HomePage = () => {
             </Container>
           </Box>
 
-          <Box sx={{ py: 6, backgroundColor: 'rgba(255, 255, 255, 0.7)' }}>
+          <Box sx={{ py: { xs: 4, sm: 6 }, backgroundColor: 'rgba(255, 255, 255, 0.7)' }}>
             <Container maxWidth="lg">
               <Fade in timeout={1000}>
-                <Box sx={{ mb: 6, textAlign: 'center' }}>
+                <Box sx={{ mb: { xs: 4, sm: 6 }, textAlign: 'center' }}>
                   <Typography 
-                    variant="h4" 
+                    variant={isMobile ? 'h5' : 'h4'} 
                     gutterBottom
                     sx={{ fontWeight: 600, color: theme.palette.text.primary }}
                   >
@@ -159,21 +161,21 @@ const HomePage = () => {
                   <Typography 
                     variant="subtitle1" 
                     color="text.secondary"
-                    sx={{ maxWidth: 700, mx: 'auto', mt: 2, fontWeight: 300 }}
+                    sx={{ maxWidth: 700, mx: 'auto', mt: 2, fontWeight: 300, px: { xs: 2, sm: 0 } }}
                   >
                     快速、智能、专业的企业AI解决方案生成平台
                   </Typography>
                 </Box>
               </Fade>
 
-              <Grid container spacing={3}>
+              <Grid container spacing={2}>
                 {features.map((feature, index) => (
-                  <Grid item xs={12 / 5} sm={12 / 5} md={12 / 5} key={index}>
+                  <Grid item xs={12} sm={6} md={12 / 5} key={index}>
                     <Grow in timeout={(index + 1) * 300}>
-                      <Paper elevation={0} sx={{ padding: 3, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                      <Paper elevation={0} sx={{ padding: { xs: 2, sm: 3 }, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                         <Box sx={{
-                          width: 64,
-                          height: 64,
+                          width: { xs: 48, sm: 64 },
+                          height: { xs: 48, sm: 64 },
                           borderRadius: '50%',
                           display: 'flex',
                           alignItems: 'center',
@@ -181,13 +183,13 @@ const HomePage = () => {
                           mb: 2,
                           background: `linear-gradient(135deg, ${feature.color} 0%, ${theme.palette.getContrastText(feature.color)} 100%)`,
                           color: theme.palette.getContrastText(feature.color),
-                          fontSize: '2rem',
+                          fontSize: { xs: '1.5rem', sm: '2rem' },
                           boxShadow: theme.shadows[1]
                         }}>
                           {feature.icon}
                         </Box>
                         <Typography 
-                          variant="h6" 
+                          variant={isMobile ? 'subtitle1' : 'h6'} 
                           gutterBottom
                           sx={{ fontWeight: 600, mb: 1 }}
                         >
@@ -209,15 +211,15 @@ const HomePage = () => {
           </Box>
 
           <Box sx={{ 
-            py: 6, 
+            py: { xs: 4, sm: 6 }, 
             background: `linear-gradient(to bottom, ${theme.palette.grey[50]}, ${theme.palette.background.default})`,
             position: 'relative'
           }}>
             <Container maxWidth="lg">
               <Fade in timeout={1000}>
-                <Box sx={{ mb: 6, textAlign: 'center' }}>
+                <Box sx={{ mb: { xs: 4, sm: 6 }, textAlign: 'center' }}>
                   <Typography 
-                    variant="h4" 
+                    variant={isMobile ? 'h5' : 'h4'} 
                     gutterBottom
                     sx={{ fontWeight: 600, color: theme.palette.text.primary }}
                   >
@@ -226,7 +228,7 @@ const HomePage = () => {
                   <Typography 
                     variant="subtitle1" 
                     color="text.secondary"
-                    sx={{ maxWidth: 700, mx: 'auto', mt: 2, fontWeight: 300 }}
+                    sx={{ maxWidth: 700, mx: 'auto', mt: 2, fontWeight: 300, px: { xs: 2, sm: 0 } }}
                   >
                     已帮助众多企业实现数字化及AI转型
                   </Typography>
@@ -235,7 +237,7 @@ const HomePage = () => {
 
               <Grid container spacing={3} justifyContent="center">
                 {caseStudies.map((caseStudy, index) => (
-                  <Grid item xs={12} md={4} key={caseStudy.id}>
+                  <Grid item xs={12} sm={6} md={4} key={caseStudy.id}>
                     <Grow in timeout={(index + 1) * 300}>
                       <Box>
                         <CaseStudyCard caseStudy={caseStudy} />
