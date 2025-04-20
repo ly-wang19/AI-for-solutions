@@ -65,4 +65,12 @@ app.use('/api/scrape', scraperRoutes);
 console.log('所有路由已配置完成');
 
 // 为了兼容性，导出app
-export default app; 
+export default app;
+
+// 如果这个文件被直接运行（而不是被导入），则启动服务器
+if (require.main === module) {
+    const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(`服务器直接从app.js启动，运行在端口 ${PORT}`);
+    });
+} 
