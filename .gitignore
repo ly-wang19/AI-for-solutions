@@ -1,2 +1,45 @@
 # 忽略PyTorch大文件
 ai-platform-server/ppt_env/lib/python3.10/site-packages/torch/lib/libtorch_cpu.dylib 
+
+# 依赖包目录
+node_modules/
+*/node_modules/
+
+# 构建产物
+dist/
+*/dist/
+
+# 日志文件
+logs/
+*/logs/
+*.log
+
+# 系统文件
+.DS_Store
+*/.DS_Store
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 编辑器配置
+.vscode/
+.idea/
+
+# 临时文件
+.tmp/
+*/tmp/
+temp/
+*/temp/
+
+# 截图和媒体文件
+screenshots/
+*/screenshots/
+
+# 其他
+*.tsbuildinfo
+.cache/
+coverage/ 

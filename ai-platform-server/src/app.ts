@@ -2,13 +2,15 @@
 import express from 'express';
 // @ts-ignore
 import cors from 'cors';
+import bodyParser from 'body-parser';
 import companyRouter from './routes/company';
 import { recommendationRouter } from './routes/recommendation';
 import { exportRouter } from './routes/export';
-import aiSearchRouter from './routes/aiSearch';
+import aiSearchRoutes from './routes/aiSearchRoutes';
 import scraperRoutes from './routes/scraperRoutes';
 
 const app = express();
+const PORT = process.env.PORT || 3001;
 
 // 设置允许的前端源
 const allowedOrigins = [
@@ -38,7 +40,8 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
 // 添加健康检查端点
 app.get('/', (req, res) => {
@@ -51,33 +54,15 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'API服务运行正常' });
 });
 
+// 配置路由
 app.use('/api/companies', companyRouter);
+app.use('/api/recommendations', recommendationRouter);
 app.use('/api/companies', recommendationRouter);
 app.use('/api/export', exportRouter);
-app.use('/api', aiSearchRouter);
-app.use('/api/scraper', scraperRoutes);
+app.use('/api', aiSearchRoutes);
+app.use('/api/scrape', scraperRoutes);
 
 console.log('所有路由已配置完成');
-
-// 确保在app.ts中也监听端口，这样即使Render执行app.js也能正常工作
-const port = process.env.PORT ? parseInt(process.env.PORT) : 10000;
-console.log(`正在app.ts中监听端口: ${port}`);
-
-if (!module.parent) {
-  // 只有直接运行时才监听端口
-  const server = app.listen(port, '0.0.0.0', () => {
-    console.log(`服务器(app.ts)运行在 http://0.0.0.0:${port}`);
-  });
-  
-  // 处理进程终止信号
-  process.on('SIGTERM', () => {
-    console.log('收到SIGTERM信号，优雅关闭服务器');
-    server.close(() => {
-      console.log('服务器已关闭');
-      process.exit(0);
-    });
-  });
-}
 
 // 为了兼容性，导出app
 export default app; 
