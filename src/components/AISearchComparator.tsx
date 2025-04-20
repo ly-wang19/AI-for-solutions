@@ -10,9 +10,13 @@ import {
     Divider,
     styled,
     Alert,
-    Snackbar
+    Snackbar,
+    AppBar,
+    Toolbar,
+    Container
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 
 const SearchContainer = styled(Paper)(({ theme }) => ({
     padding: theme.spacing(3),
@@ -36,7 +40,7 @@ const AISearchComparator: React.FC = () => {
     const [results, setResults] = useState<{
         [key: string]: {
             content: string;
-            links: string[];
+            links: string[] | Array<{title: string, source: string}>;
             status: 'success' | 'error' | 'loading';
             error?: string;
         }
@@ -125,17 +129,24 @@ const AISearchComparator: React.FC = () => {
                 <Typography variant="body1" paragraph>
                     {result.content || '暂无搜索结果'}
                 </Typography>
-                {result.links.length > 0 && (
+                {result.links && result.links.length > 0 && (
                     <>
                         <Typography variant="subtitle1" gutterBottom>
                             参考链接：
                         </Typography>
                         <ul>
-                            {result.links.map((link, index) => (
+                            {Array.isArray(result.links) && result.links.map((link, index) => (
                                 <li key={index}>
-                                    <a href={link} target="_blank" rel="noopener noreferrer">
-                                        {link}
-                                    </a>
+                                    {typeof link === 'string' ? (
+                                        <a href={link} target="_blank" rel="noopener noreferrer">
+                                            {link}
+                                        </a>
+                                    ) : (
+                                        <div>
+                                            <Typography variant="subtitle2">{link.title}</Typography>
+                                            <Typography variant="body2" color="textSecondary">{link.source}</Typography>
+                                        </div>
+                                    )}
                                 </li>
                             ))}
                         </ul>
@@ -146,50 +157,63 @@ const AISearchComparator: React.FC = () => {
     };
 
     return (
-        <Box sx={{ p: 3 }}>
-            <SearchContainer>
-                <Grid container spacing={2} alignItems="center">
-                    <Grid item xs={12} md={10}>
-                        <TextField
-                            fullWidth
-                            label="输入搜索内容"
-                            variant="outlined"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                            error={!!error}
-                            helperText={error}
-                        />
-                    </Grid>
-                    <Grid item xs={12} md={2}>
-                        <Button
-                            fullWidth
-                            variant="contained"
-                            color="primary"
-                            onClick={handleSearch}
-                            disabled={isLoading}
-                            startIcon={isLoading ? <CircularProgress size={20} /> : <SearchIcon />}
-                        >
-                            搜索
-                        </Button>
-                    </Grid>
-                </Grid>
-            </SearchContainer>
+        <>
+            <AppBar position="static" color="primary" elevation={0}>
+                <Toolbar>
+                    <CompareArrowsIcon sx={{ mr: 2 }} />
+                    <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                        AI搜索比较器
+                    </Typography>
+                </Toolbar>
+            </AppBar>
+            
+            <Container maxWidth="xl">
+                <Box sx={{ p: 3 }}>
+                    <SearchContainer>
+                        <Grid container spacing={2} alignItems="center">
+                            <Grid item xs={12} md={10}>
+                                <TextField
+                                    fullWidth
+                                    label="输入搜索内容"
+                                    variant="outlined"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                                    error={!!error}
+                                    helperText={error}
+                                />
+                            </Grid>
+                            <Grid item xs={12} md={2}>
+                                <Button
+                                    fullWidth
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleSearch}
+                                    disabled={isLoading}
+                                    startIcon={isLoading ? <CircularProgress size={20} /> : <SearchIcon />}
+                                >
+                                    搜索
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </SearchContainer>
 
-            <Grid container spacing={3}>
-                {['秘塔', 'DeepSeek', '夸克AI'].map((source) => (
-                    <Grid item xs={12} md={4} key={source}>
-                        <ResultContainer>
-                            <Typography variant="h6" gutterBottom>
-                                {source} 搜索结果
-                            </Typography>
-                            <Divider sx={{ my: 2 }} />
-                            {renderResult(source)}
-                        </ResultContainer>
+                    <Grid container spacing={3}>
+                        {['秘塔', 'DeepSeek', '夸克AI'].map((source) => (
+                            <Grid item xs={12} md={4} key={source}>
+                                <ResultContainer>
+                                    <Typography variant="h6" gutterBottom>
+                                        {source} 搜索结果
+                                    </Typography>
+                                    <Divider sx={{ my: 2 }} />
+                                    {renderResult(source)}
+                                </ResultContainer>
+                            </Grid>
+                        ))}
                     </Grid>
-                ))}
-            </Grid>
-        </Box>
+                </Box>
+            </Container>
+        </>
     );
 };
 

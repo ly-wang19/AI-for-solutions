@@ -66,6 +66,7 @@ const Navigation = () => {
     { text: '首页', path: '/' },
     { text: 'AI搜客户', path: '/ai-person-search' },
     { text: 'AI搜行业引擎', path: '/report-generator' },
+    { text: 'AI搜引擎对比', path: '/ai-search-comparator' },
     { text: 'AI解决方案', path: '/solutions' },
     { text: '联系我们', path: '/contact' },
   ];

@@ -12,7 +12,8 @@ const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || '';
 const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 const SERPER_API_KEY = import.meta.env.VITE_SERPER_API_KEY || '';
 const SERPER_API_URL = 'https://google.serper.dev/search';
-
+const API_BASE_URL = import.meta.env.VITE_API_URL? `${import.meta.env.VITE_API_URL}/api`: 'http://localhost:3001/api';
+// const API_BASE_URL =  'http://localhost:3001/apsi';
 // 类型定义
 export interface CompetitorInfo {
     name: string;
@@ -105,20 +106,6 @@ export interface AIRecommendation {
   };
   confidence: number;
   feedback?: { [key: string]: any; timestamp: number };
-}
-
-interface AIRecommendationInput {
-  recommendationId?: string;
-  scenario: string;
-  solution: string;
-  implementation: string;
-  benefits?: string[];
-  predictedImpact?: {
-    efficiency: number;
-    costReduction: number;
-    roiMonths: number;
-  };
-  confidence?: number;
 }
 
 interface WebpageCache {
@@ -262,31 +249,6 @@ interface CompetitorSearchResult extends SearchResult {
     website: string;
 }
 
-interface CategorizedResults {
-    aiProviders: CompetitorSearchResult[];
-    supplyChain: CompetitorSearchResult[];
-    payment: CompetitorSearchResult[];
-    logistics: CompetitorSearchResult[];
-    marketing: CompetitorSearchResult[];
-    customerService: CompetitorSearchResult[];
-    dataAnalytics: CompetitorSearchResult[];
-    competitors: CompetitorSearchResult[];
-    solutionProviders: CompetitorSearchResult[];
-    strategies: {
-        strategies: CompetitorStrategy[];
-        breakthroughPoints: string[];
-        roadmap: {
-            phase1: string[];
-            phase2: string[];
-        };
-        expectedResults: {
-            efficiency: string;
-            cost: string;
-            competitive: string;
-        };
-    };
-    report: string;
-}
 
 interface SerperResponse {
   organic?: Array<{
@@ -323,6 +285,7 @@ class WebScraper {
   public async scrapeOfficialWebsite(companyName: string): Promise<{ content: string; url: string }> {
     // 第一步：通过搜索引擎找到官网
     const searchResults = await this.searchWeb(`${companyName} 官网`);
+    
     // 第二步：识别最可能的官网
     const officialSite = this.identifyOfficialSite(searchResults, companyName);
     if (!officialSite.url) return { content: '', url: '' };
@@ -610,7 +573,7 @@ class WebScraper {
     try {
       console.log(`开始请求百度百科内容: ${companyName}`);
       const response = await axios.get(
-        `http://localhost:3001/api/scrape/baike/${encodeURIComponent(companyName)}`
+        `${API_BASE_URL}/scrape/baike/${encodeURIComponent(companyName)}`
       );
       
       if (!response.data || !response.data.content) {
@@ -672,7 +635,7 @@ class CompanyInfoExtractor {
                 "employeeCount": 数字,
                 "location": "省/市名称",
                 "founded": "YYYY年",
-                "website": "公司官网URL",
+                "website": "",
                 "founder": {
                     "name": "创始人姓名",
                     "background": "创始人背景",
@@ -982,643 +945,21 @@ class AINeedsExtractor {
     }
 }
 
-// 竞品分析服务
-// class CompetitorAnalysisService {
-//     private apiBaseUrl = 'http://localhost:3001/api';
-//     private webScraper = new WebScraper();
 
-//     private async identifyCompetitors(searchResults: SearchResultType[], companyInfo: CompanySearchResult): Promise<CompetitorSearchResult[]> {
-//         const prompt = `
-// 请分析以下搜索结果，严格判断哪些是${companyInfo.name}的直接竞争对手：
-
-// 公司信息：
-// - 名称：${companyInfo.name}
-// - 行业：${companyInfo.industry}
-// - 主要业务：${companyInfo.description}
-
-// 搜索结果：
-// ${JSON.stringify(searchResults, null, 2)}
-
-// 判断标准：
-// 1. 必须是同行业企业
-// 2. 主要业务领域有显著重叠
-// 3. 目标客户群体相似
-// 4. 产品或服务有直接竞争关系
-// 5. 排除上下游供应商、合作伙伴等非直接竞争关系
-
-// 请以JSON格式返回结果：
-// {
-//     "competitors": [
-//         {
-//             "name": "企业名称",
-//             "reason": "判定为竞争对手的具体理由",
-//             "businessOverlap": "业务重叠程度（高/中/低）",
-//             "competitionLevel": "竞争程度（直接/间接）",
-//             "evidence": "支持判断的具体证据",
-//             "marketShare": "市场份额",
-//             "customerTypes": "目标客户群体",
-//             "pricing": "定价策略",
-//             "products": ["产品1", "产品2", "产品3"],
-//             "techStack": ["技术栈1", "技术栈2", "技术栈3"],
-//             "strengths": ["优势1", "优势2", "优势3"],
-//             "weaknesses": ["劣势1", "劣势2", "劣势3"]
-//         }
-//     ]
-// }`;
-
-//         const response = await axios.post(
-//             'https://api.deepseek.com/v1/chat/completions',
-//             {
-//                 model: 'deepseek-chat',
-//                 messages: [
-//                     { role: 'system', content: '你是竞争对手分析专家，擅长严格判断企业间的竞争关系' },
-//                     { role: 'user', content: prompt }
-//                 ],
-//                 temperature: 0.2,
-//                 response_format: { type: 'json_object' }
-//             },
-//             {
-//                 headers: {
-//                     'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
-//                     'Content-Type': 'application/json'
-//                 }
-//             }
-//         );
-
-//         const result = JSON.parse(response.data.choices[0].message.content);
-        
-//         // 只返回确定是直接竞争对手的结果
-//         return result.competitors
-//             .filter((comp: any) => comp.competitionLevel === '直接' && comp.businessOverlap !== '低')
-//             .map((comp: any) => ({
-//                 title: comp.name,
-//                 link: '',
-//                 snippet: comp.reason,
-//                 category: 'competitor',
-//                 website: '',
-//                 products: comp.products,
-//                 strengths: comp.strengths,
-//                 weaknesses: comp.weaknesses,
-//                 techStack: comp.techStack,
-//                 marketShare: comp.marketShare,
-//                 customerTypes: comp.customerTypes,
-//                 pricing: comp.pricing
-//             }));
-//     }
-
-//     private async analyzeSuppliers(searchResults: SearchResultType[], companyInfo: CompanySearchResult): Promise<{
-//         aiProviders: CompetitorSearchResult[];
-//         softwareProviders: CompetitorSearchResult[];
-//         capabilities: {
-//             provider: string;
-//             capabilities: string[];
-//             strengths: string[];
-//             weaknesses: string[];
-//             rating: number;
-//         }[];
-//     }> {
-//         const prompt = `
-// 请分析以下搜索结果，识别${companyInfo.name}可能使用的软件和AI供应商，并评估其能力：
-
-// 公司信息：
-// - 名称：${companyInfo.name}
-// - 行业：${companyInfo.industry}
-// - AI需求：${companyInfo.aiDigitalNeeds.join('、')}
-
-// 搜索结果：
-// ${JSON.stringify(searchResults, null, 2)}
-
-// 分析要求：
-// 1. 识别相关的软件供应商和AI服务提供商
-// 2. 评估每个供应商的技术能力和服务质量
-// 3. 分析其产品/服务是否适合该企业需求
-// 4. 评估供应商的市场表现和客户反馈
-
-// 请以JSON格式返回分析结果：
-// {
-//     "suppliers": {
-//         "aiProviders": [
-//             {
-//                 "name": "供应商名称",
-//                 "mainProducts": ["主要产品/服务"],
-//                 "suitability": "适用度评分(1-5)",
-//                 "capabilities": ["能力1", "能力2"],
-//                 "strengths": ["优势1", "优势2"],
-//                 "weaknesses": ["劣势1", "劣势2"],
-//                 "marketPerformance": "市场表现描述"
-//             }
-//         ],
-//         "softwareProviders": [
-//             {
-//                 "name": "供应商名称",
-//                 "mainProducts": ["主要产品/服务"],
-//                 "suitability": "适用度评分(1-5)",
-//                 "capabilities": ["能力1", "能力2"],
-//                 "strengths": ["优势1", "优势2"],
-//                 "weaknesses": ["劣势1", "劣势2"],
-//                 "marketPerformance": "市场表现描述"
-//             }
-//         ]
-//     }
-// }`;
-
-//         const response = await axios.post(
-//             'https://api.deepseek.com/v1/chat/completions',
-//             {
-//                 model: 'deepseek-chat',
-//                 messages: [
-//                     { role: 'system', content: '你是AI和软件供应商分析专家' },
-//                     { role: 'user', content: prompt }
-//                 ],
-//                 temperature: 0.2,
-//                 response_format: { type: 'json_object' }
-//             },
-//             {
-//                 headers: {
-//                     'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
-//                     'Content-Type': 'application/json'
-//                 }
-//             }
-//         );
-
-//         const result = JSON.parse(response.data.choices[0].message.content);
-        
-//         return {
-//             aiProviders: result.suppliers.aiProviders.map((provider: any) => ({
-//                 title: provider.name,
-//                 link: '',
-//                 snippet: `主要产品：${provider.mainProducts.join('、')}`,
-//                 category: 'aiProvider',
-//                 website: ''
-//             })),
-//             softwareProviders: result.suppliers.softwareProviders.map((provider: any) => ({
-//                 title: provider.name,
-//                 link: '',
-//                 snippet: `主要产品：${provider.mainProducts.join('、')}`,
-//                 category: 'softwareProvider',
-//                 website: ''
-//             })),
-//             capabilities: [...result.suppliers.aiProviders, ...result.suppliers.softwareProviders].map((provider: any) => ({
-//                 provider: provider.name,
-//                 capabilities: provider.capabilities,
-//                 strengths: provider.strengths,
-//                 weaknesses: provider.weaknesses,
-//                 rating: provider.suitability
-//             }))
-//         };
-//     }
-
-//     private async generateCompetitorReport(
-//         competitors: CompetitorInfo[],
-//         suppliers: {
-//             aiProviders: CompetitorSearchResult[];
-//             softwareProviders: CompetitorSearchResult[];
-//             capabilities: {
-//                 provider: string;
-//                 capabilities: string[];
-//                 strengths: string[];
-//                 weaknesses: string[];
-//                 rating: number;
-//             }[];
-//         },
-//         strategies: any,
-//         companyInfo: CompanySearchResult
-//     ): Promise<string> {
-//         const prompt = `
-// 请基于以下信息生成一份详细的竞品分析报告：
-
-// 公司信息：
-// ${JSON.stringify(companyInfo, null, 2)}
-
-// 竞争对手分析：
-// ${JSON.stringify(competitors, null, 2)}
-
-// 供应商分析：
-// ${JSON.stringify(suppliers, null, 2)}
-
-// 差异化策略：
-// ${JSON.stringify(strategies, null, 2)}
-
-// 报告要求：
-// 1. 市场竞争格局概述
-// 2. 主要竞争对手详细分析
-// 3. 软件与AI供应商能力评估
-//    - 供应商整体实力评估
-//    - 技术能力分析
-//    - 服务质量评价
-//    - 适用性分析
-// 4. 竞争优势与劣势对比
-// 5. 差异化策略建议
-// 6. 实施路线图
-// 7. 风险分析与应对措施
-// 8. AI解决方案建议
-
-// 请用Markdown格式输出报告，注意层级结构和重点突出。不要出现后面识别不了的，比如mermaid代码`;
-
-//         const response = await axios.post(
-//             'https://api.deepseek.com/v1/chat/completions',
-//             {
-//                 model: 'deepseek-chat',
-//                 messages: [
-//                     { role: 'system', content: '你是商业分析专家' },
-//                     { role: 'user', content: prompt }
-//                 ],
-//                 temperature: 0.3,
-//                 max_tokens: 3000
-//             },
-//             {
-//                 headers: {
-//                     'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
-//                     'Content-Type': 'application/json'
-//                 }
-//             }
-//         );
-
-//         return response.data.choices[0].message.content;
-//     }
-
-//     public async analyzeCompetitors(companyInfo: CompanySearchResult): Promise<CompetitorAnalysis> {
-//         try {
-//             // 1. 搜索相关企业
-//             const categorizedResults = await this.searchCompetitors(companyInfo);
-//             const searchResults = [
-//                 ...categorizedResults.competitors,
-//                 ...categorizedResults.aiProviders,
-//                 ...categorizedResults.solutionProviders
-//             ];
-            
-//             // 2. 严格识别直接竞争对手
-//             const competitors = await this.identifyCompetitors(searchResults, companyInfo);
-            
-//             // 3. 分析供应商
-//             const suppliersAnalysis = await this.analyzeSuppliers(searchResults, companyInfo);
-            
-//             // 4. 生成差异化策略
-//             const competitorInfos = competitors.map(c => ({
-//                 name: c.title,
-//                 products: c.products,
-//                 techStack: c.techStack,
-//                 strengths: c.strengths,
-//                 weaknesses: c.weaknesses,
-//                 marketShare: c.marketShare,
-//                 customerTypes: c.customerTypes,
-//                 pricing: c.pricing
-//             }));
-
-//             const strategies = await this.generateDifferentiationStrategies(competitorInfos, companyInfo);
-            
-//             // 5. 生成完整报告
-//             const report = await this.generateCompetitorReport(
-//                 competitorInfos,
-//                 suppliersAnalysis,
-//                 strategies,
-//                 companyInfo
-//             );
-
-//             return {
-//                 competitors: competitorInfos,
-//                 aiProviders: suppliersAnalysis.aiProviders,
-//                 supplyChain: [],
-//                 payment: [],
-//                 logistics: [],
-//                 marketing: [],
-//                 customerService: [],
-//                 dataAnalytics: [],
-//                 solutionProviders: suppliersAnalysis.softwareProviders,
-//                 strategies,
-//                 report
-//             };
-//         } catch (error) {
-//             console.error('竞品分析失败:', error);
-//             throw error;
-//         }
-//     }
-
-//     private async generateDifferentiationStrategies(
-//         competitors: CompetitorInfo[],
-//         companyInfo: CompanySearchResult
-//     ): Promise<{
-//         strategies: CompetitorStrategy[];
-//         breakthroughPoints: string[];
-//         roadmap: {
-//             phase1: string[];
-//             phase2: string[];
-//         };
-//         expectedResults: {
-//             efficiency: string;
-//             cost: string;
-//             competitive: string;
-//         };
-//     }> {
-//         const prompt = `
-// 基于以下信息，为${companyInfo.name}制定差异化竞争策略：
-
-// 公司信息：
-// ${JSON.stringify(companyInfo, null, 2)}
-
-// 竞争对手分析：
-// ${JSON.stringify(competitors, null, 2)}
-
-// 请提供：
-// 1. 3-5个差异化策略，每个策略包含：
-//    - 策略名称
-//    - 详细描述
-//    - 具体实施步骤
-//    - 实施时间线
-//    - 预期效果
-// 2. 2-3个突破点
-// 3. 分两阶段的实施路线图
-// 4. 预期效果评估（效率提升、成本节约、竞争力提升）
-
-// 请以JSON格式输出分析结果，格式如下：
-// {
-//     "strategies": [
-//         {
-//             "name": "策略名称",
-//             "description": "详细描述",
-//             "implementation": ["步骤1", "步骤2"],
-//             "timeline": "实施时间",
-//             "impact": "预期效果"
-//         }
-//     ],
-//     "breakthroughPoints": ["突破点1", "突破点2"],
-//     "roadmap": {
-//         "phase1": ["任务1", "任务2"],
-//         "phase2": ["任务1", "任务2"]
-//     },
-//     "expectedResults": {
-//         "efficiency": "效率提升指标",
-//         "cost": "成本节约指标",
-//         "competitive": "竞争力提升指标"
-//     }
-// }
-
-// 注意：请确保返回的是有效的JSON格式数据。`;
-
-//         try {
-//             const response = await axios.post(
-//                 'https://api.deepseek.com/v1/chat/completions',
-//                 {
-//                     model: 'deepseek-chat',
-//                     messages: [
-//                         { role: 'system', content: '你是战略咨询专家' },
-//                         { role: 'user', content: prompt }
-//                     ],
-//                     temperature: 0.3,
-//                     max_tokens: 2000,
-//                     response_format: { type: 'json_object' }
-//                 },
-//                 {
-//                     headers: {
-//                         'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
-//                         'Content-Type': 'application/json'
-//                     }
-//                 }
-//             );
-
-//             if (!response.data || !response.data.choices || !response.data.choices[0]) {
-//                 throw new Error('无效的API响应格式');
-//             }
-
-//             const result = JSON.parse(response.data.choices[0].message.content);
-            
-//             if (!result || !Array.isArray(result.strategies) || !Array.isArray(result.breakthroughPoints)) {
-//                 throw new Error('无效的策略数据格式');
-//             }
-
-//             return {
-//                 strategies: result.strategies || [],
-//                 breakthroughPoints: result.breakthroughPoints || [],
-//                 roadmap: {
-//                     phase1: result.roadmap?.phase1 || [],
-//                     phase2: result.roadmap?.phase2 || []
-//                 },
-//                 expectedResults: {
-//                     efficiency: result.expectedResults?.efficiency || '',
-//                     cost: result.expectedResults?.cost || '',
-//                     competitive: result.expectedResults?.competitive || ''
-//                 }
-//             };
-//         } catch (error) {
-//             console.error('生成差异化策略失败:', error);
-//             if (axios.isAxiosError(error)) {
-//                 console.error('API错误详情:', {
-//                     status: error.response?.status,
-//                     data: error.response?.data,
-//                     message: error.message
-//                 });
-//             }
-            
-//             return {
-//                 strategies: [],
-//                 breakthroughPoints: [],
-//                 roadmap: {
-//                     phase1: [],
-//                     phase2: []
-//                 },
-//                 expectedResults: {
-//                     efficiency: '',
-//                     cost: '',
-//                     competitive: ''
-//                 }
-//             };
-//         }
-//     }
-
-//     private async searchCompetitors(companyInfo: CompanySearchResult): Promise<CategorizedResults> {
-//         // 构建更精确的搜索关键词列表
-//         const searchQueries = [
-//             // 1. 直接竞争对手
-//             `${companyInfo.name} 主要竞争对手 市场份额`,
-//             `${companyInfo.name} 行业排名前10`,
-//             `${companyInfo.name} 市场份额 分析报告`,
-//             `${companyInfo.name} 领先企业 优势分析`,
-            
-//             // 2. 竞争对手详细信息
-//             `${companyInfo.name} 竞争对手 优势 劣势`,
-//             `${companyInfo.name} 竞争对手 产品 服务`,
-//             `${companyInfo.name} 竞争对手 技术 系统`,
-//             `${companyInfo.name} 竞争对手 市场定位`,
-            
-//             // 3. 行业分析
-//             `${companyInfo.name} 行业分析 竞争格局`,
-//             `${companyInfo.name} 行业 市场规模 增长`,
-//             `${companyInfo.name} 行业 发展趋势 机遇`,
-//             `${companyInfo.name} 行业 竞争策略 分析`,
-            
-//             // 4. 技术和创新
-//             `${companyInfo.name} 技术创新 领先企业`,
-//             `${companyInfo.name} 行业 数字化转型 案例`,
-//             `${companyInfo.name} 行业 智能化 解决方案`,
-//             `${companyInfo.name} 行业 技术革新 趋势`
-//         ];
-
-//         // 初始化结果对象
-//         const categorizedResults: CategorizedResults = {
-//             aiProviders: [],
-//             supplyChain: [],
-//             payment: [],
-//             logistics: [],
-//             marketing: [],
-//             customerService: [],
-//             dataAnalytics: [],
-//             competitors: [],
-//             solutionProviders: [],
-//             strategies: {
-//                 strategies: [],
-//                 breakthroughPoints: [],
-//                 roadmap: {
-//                     phase1: [],
-//                     phase2: []
-//                 },
-//                 expectedResults: {
-//                     efficiency: '',
-//                     cost: '',
-//                     competitive: ''
-//                 }
-//             },
-//             report: ''
-//         };
-
-//         // 并行执行所有搜索
-//         console.log('开始执行竞品搜索...');
-//         const searchPromises = searchQueries.map(async query => {
-//             try {
-//                 console.log(`搜索关键词: ${query}`);
-//                 const results = await this.webScraper.searchWeb(query);
-//                 return {
-//                     query,
-//                     results: results || []
-//                 };
-//             } catch (error) {
-//                 console.error(`搜索失败: ${query}`, error);
-//                 return {
-//                     query,
-//                     results: []
-//                 };
-//             }
-//         });
-
-//         const allResults = await Promise.all(searchPromises);
-//         console.log('搜索完成，开始处理结果...');
-
-//         // 处理搜索结果
-//         for (const {query, results} of allResults) {
-//             if (!results || results.length === 0) continue;
-            
-//             const processedResults = await this.processSearchResults(results);
-            
-//             // 根据查询关键词分类结果
-//             if (query.includes('竞争对手') || query.includes('领先企业') || query.includes('排名') || query.includes('市场份额')) {
-//                 categorizedResults.competitors.push(...processedResults);
-//             } else if (query.includes('技术创新') || query.includes('数字化') || query.includes('智能化')) {
-//                 categorizedResults.aiProviders.push(...processedResults);
-//             }
-//         }
-
-//         // 对每个类别的结果进行去重和清理
-//         Object.keys(categorizedResults).forEach((category) => {
-//             const typedCategory = category as keyof CategorizedResults;
-//             if (Array.isArray(categorizedResults[typedCategory])) {
-//                 const results = categorizedResults[typedCategory] as CompetitorSearchResult[];
-//                 const uniqueResults = new Map<string, CompetitorSearchResult>();
-                
-//                 results.forEach((result: CompetitorSearchResult) => {
-//                     if (result.title && !uniqueResults.has(result.title)) {
-//                         let website = '';
-//                         if (result.link) {
-//                             try {
-//                                 const url = new URL(result.link);
-//                                 website = url.hostname;
-//                             } catch (e) {
-//                                 website = result.link;
-//                             }
-//                         }
-                        
-//                         uniqueResults.set(result.title, {
-//                             ...result,
-//                             category: typedCategory,
-//                             website
-//                         });
-//                     }
-//                 });
-                
-//                 categorizedResults[typedCategory] = Array.from(uniqueResults.values()) as any;
-//             }
-//         });
-
-//         // 将搜索结果转换为 CompetitorInfo 格式
-//         const competitors = categorizedResults.competitors.map(result => ({
-//             name: result.title || '',
-//             products: result.snippet ? [result.snippet] : [],
-//             techStack: [],
-//             strengths: [],
-//             weaknesses: [],
-//             marketShare: '未知',
-//             customerTypes: [],
-//             pricing: {
-//                 model: '未知',
-//                 range: '未知'
-//             }
-//         }));
-
-//         // 生成策略和报告
-//         try {
-//             const strategies = await this.generateDifferentiationStrategies(competitors, companyInfo);
-//             if (strategies) {
-//                 categorizedResults.strategies = strategies;
-//                 console.log('策略生成成功:', strategies);
-//             }
-            
-//             const report = await this.generateCompetitorReport(competitors, strategies || categorizedResults.strategies, companyInfo);
-//             if (report) {
-//                 categorizedResults.report = report;
-//                 console.log('报告生成成功');
-//             }
-//         } catch (error) {
-//             console.error('生成策略和报告失败:', error);
-//         }
-
-//         console.log('竞品分析完成，返回结果');
-//         return categorizedResults;
-//     }
-
-//     private async processSearchResults(results: SearchResultType[]): Promise<CompetitorSearchResult[]> {
-//         return results
-//             .filter((result): result is SearchResult => 
-//                 'link' in result && 
-//                 typeof result.link === 'string' &&
-//                 typeof result.title === 'string' &&
-//                 typeof result.snippet === 'string' &&
-//                 !String(result.link).includes('baike.baidu.com') && // 排除百科
-//                 !String(result.link).includes('zhihu.com') && // 排除知乎
-//                 !String(result.link).includes('weibo.com') // 排除微博
-//             )
-//             .map(result => ({
-//                 ...result,
-//                 category: '',
-//                 website: ''
-//             }));
-//     }
-
-//   }
 // 企业数据服务
 class CompanyDataService extends WebScraper {
     private fileParser = new FileParserService();
-    private apiBaseUrl = import.meta.env.VITE_API_URL
-      ? `${import.meta.env.VITE_API_URL}/api`
-      : 'http://localhost:3001/api';
     private companyInfoExtractor = new CompanyInfoExtractor();
     private aiNeedsExtractor = new AINeedsExtractor();
 
     public async searchCompany(companyName: string, files: File[] = []): Promise<CompanySearchResult> {
         console.log(`开始搜索公司: ${companyName}`);
-        console.log(`API基础URL: ${this.apiBaseUrl}`);
+        console.log(`API基础URL: ${API_BASE_URL}`);
 
         try {
             // 1. 首先检查数据库中是否已有数据
             try {
-                const response = await axios.get(`${this.apiBaseUrl}/companies/${encodeURIComponent(companyName)}`);
+                const response = await axios.get(`${API_BASE_URL}/companies/${encodeURIComponent(companyName)}`);
                 if (response.data) {
                     console.log(`从数据库获取公司数据: ${companyName}`);
                     return response.data;
@@ -1639,22 +980,22 @@ class CompanyDataService extends WebScraper {
                 companyName,
                 `${companyName} 信息化`,
                 `${companyName} 数字化转型`,
-                `${companyName} 员工人数`,
+                // `${companyName} 员工人数`,
                 `${companyName} 董事长`,
-                `${companyName} 所属行业`,
-                `${companyName} 高管`,
-                `${companyName} AI需求`,
-                `${companyName} 创始人 背景 行业 趋势 企业问题`,
-                `${companyName} 创始人 信息化、数字化、AI 需求以及企业问题`,
-                `${companyName} 高管 信息化、数字化、AI 需求以及企业问题`,
-                `${companyName} 业务痛点`,
-                `${companyName} 数字化需求`,
-                `${companyName} 股吧`,
-                `${companyName} 雪球`,
+                // `${companyName} 所属行业`,
+                // `${companyName} 高管`,
+                // `${companyName} AI需求`,
+                // `${companyName} 创始人 背景 行业 趋势 企业问题`,
+                // `${companyName} 创始人 信息化、数字化、AI 需求以及企业问题`,
+                // `${companyName} 高管 信息化、数字化、AI 需求以及企业问题`,
+                // `${companyName} 业务痛点`,
+                // `${companyName} 数字化需求`,
+                // `${companyName} 股吧`,
+                // `${companyName} 雪球`,
                 `${companyName} 东方财富网`,
-                `${companyName} 同花顺`,
-                `${companyName} 维基百科`,
-                `${companyName} 百度百科`,
+                // `${companyName} 同花顺`,
+                // `${companyName} 维基百科`,
+                // `${companyName} 百度百科`,
                 // `${companyName} 企查查`,
                 // `${companyName} 天眼查`,
                 // `${companyName} 启信宝`,
@@ -1733,7 +1074,8 @@ class CompanyDataService extends WebScraper {
             
             // 3. 提取基本信息
             const basicInfo = await this.companyInfoExtractor.extractCompanyInfo(companyName, knowledgeFragments);
-            // basicInfo.website = officialSite.url;
+            // if 
+            basicInfo.website = officialSite.url;
             // basicInfo.knowledgeFragments = knowledgeFragments;
             // basicInfo.knowledgeFragments = '';
             console.log('提取的企业数据:', basicInfo);
@@ -1754,17 +1096,6 @@ class CompanyDataService extends WebScraper {
                     issues: this.identifyDataIssues(basicInfo, businessPainPoints, aiDigitalNeeds)
                 }
             };
-
-            // 6. 获取竞品分析数据
-            // try {
-            //     console.log('开始获取竞品分析数据...');
-            //     const competitorAnalysis = await new CompetitorAnalysisService().analyzeCompetitors(result);
-            //     result.competitorAnalysis = competitorAnalysis;
-            //     console.log('竞品分析数据获取成功:', competitorAnalysis);
-            // } catch (error) {
-            //     console.error('竞品分析失败:', error);
-            // }
-
             // 7. 保存到数据库
             let saveSuccess = false;
             try {
@@ -1804,12 +1135,12 @@ class CompanyDataService extends WebScraper {
                 };
 
                 console.log('准备发送请求:', {
-                    url: `${this.apiBaseUrl}/companies`,
+                    url: `${API_BASE_URL}/companies`,
                     data: saveData
                 });
 
                 try {
-                    const response = await axios.post(`${this.apiBaseUrl}/companies`, saveData, {
+                    const response = await axios.post(`${API_BASE_URL}/companies`, saveData, {
                         timeout: 10000,
                         headers: {
                             'Content-Type': 'application/json',
@@ -1851,7 +1182,7 @@ class CompanyDataService extends WebScraper {
                             aiDigitalNeeds: (result.aiDigitalNeeds || []).slice(0, 3)
                         };
                         
-                        const simplifiedResponse = await axios.post(`${this.apiBaseUrl}/companies`, simplifiedData, {
+                        const simplifiedResponse = await axios.post(`${API_BASE_URL}/companies`, simplifiedData, {
                             timeout: 5000,
                             headers: {
                                 'Content-Type': 'application/json',
@@ -1927,9 +1258,7 @@ class CompanyDataService extends WebScraper {
 // AI推荐服务
 class AIRecommendationService {
     private dbPromise: Promise<IDBPDatabase<CompanyDBSchema>>;
-    private apiBaseUrl = import.meta.env.VITE_API_URL
-      ? `${import.meta.env.VITE_API_URL}/api`
-      : 'http://localhost:3001/api';
+   
 
     constructor() {
         this.dbPromise = openDB<CompanyDBSchema>(DB_NAME, 1);
@@ -1941,7 +1270,7 @@ class AIRecommendationService {
         try {
             // 1. 首先检查数据库中是否已有推荐
             const response = await axios.get(
-                `${this.apiBaseUrl}/companies/${companyInfo.name}/recommendations`
+                `${API_BASE_URL}/companies/${companyInfo.name}/recommendations`
             );
             
             if (response.data && response.data.length > 0) {
@@ -1956,7 +1285,7 @@ class AIRecommendationService {
             
             // // 3. 保存到数据库
             // await axios.post(
-            //     `${this.apiBaseUrl}/companies/${companyInfo.name}/recommendations`,
+            //     `${API_BASE_URL}/companies/${companyInfo.name}/recommendations`,
             //     recommendations
             // );
             // console.log(`AI推荐已保存到数据库: ${companyInfo.name}`);
@@ -2007,7 +1336,7 @@ class AIRecommendationService {
         try {
             console.log('准备保存的推荐方案:', JSON.stringify(recommendationsWithImpact, null, 2));
             const saveResponse = await axios.post(
-                `${this.apiBaseUrl}/companies/${encodeURIComponent(companyInfo.name)}/recommendations`,
+                `${API_BASE_URL}/companies/${encodeURIComponent(companyInfo.name)}/recommendations`,
                 recommendationsWithImpact
             );
             console.log('保存推荐方案响应:', saveResponse.data);
@@ -2307,15 +1636,7 @@ class AIRecommendationService {
     public feedback: Omit<AIRecommendation['feedback'], 'timestamp'> = {};
 }
 
-// //根据AI场景推荐，生成AI全场景产品解决方案的静态"多网页"。——构建xx公司AI提质增效平台
-
-// class AIplatformService {
-//     1. 根据AI场景推荐，生成AI全场景产品解决方案的静态"多网页"。
-//     2. 生成公司AI提质增效平台
-// }
-
-const API_BASE_URL = 'http://localhost:3001/api';
-
+// 数据导出服务
 class ExportService {
   async exportToWord(company: CompanySearchResult, recommendations: AIRecommendation[]) {
       const response = await axios.post(

@@ -1435,3 +1435,12 @@ AI搜人功能，写一下提示词，使之尽可能完整！
 
 
 领英、企查查
+
+
+检查一下：
+1、公司实体、推荐方案实体字段对齐数据库，postgresql://ai_platform_tpm2_user:R0BxT3i17Nsr0Y9r8U9UhJSepw75xemK@dpg-d01kcubuibrs73at87pg-a.oregon-postgres.render.com/ai_platform_tpm2
+2、检查一下数据库的表结构，是否正确。
+3、测试数据库连接是否正常保存获取数据。
+4、命令行检查后端请求，是否正常
+5、再检查前端调用是否正常
+以上逐一测试

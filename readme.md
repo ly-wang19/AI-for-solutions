@@ -96,7 +96,7 @@
    - Build Command: `npm install && npm run build`
    - Publish Directory: `dist`
 5. 添加环境变量:
-   - VITE_API_URL: https://ai-platform-api.onrender.com
+   - VITE_API_URL: https://ai-platform-api-wwfq.onrender.com
 6. 点击"Create Static Site"
 
 ## 本地开发

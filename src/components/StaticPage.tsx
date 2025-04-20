@@ -16,7 +16,8 @@ import {
     List,
     ListItem,
     ListItemIcon,
-    ListItemText
+    ListItemText,
+    Button
 } from '@mui/material';
 import { Timeline, TimelineItem, TimelineSeparator, TimelineConnector, TimelineDot, TimelineContent } from '@mui/lab';
 import { styled } from '@mui/material/styles';
@@ -179,6 +180,15 @@ export default function StaticPage() {
                 // 解码solutionId
                 const solutionId = decodeURIComponent(encodedSolutionId);
                 console.log('加载解决方案，ID:', solutionId);
+                
+                // 从ID中提取公司名称（格式应为：公司名_时间戳）
+                const companyName = solutionId.split('_')[0];
+                console.log('解析的公司名称:', companyName);
+                
+                // 检查ID格式是否正确
+                if (!companyName || !solutionId.includes('_')) {
+                    console.warn('解决方案ID格式可能不正确:', solutionId);
+                }
 
                 // 首先检查是否有通过路由传递的数据
                 if (location.state?.generatedSolution) {
@@ -191,9 +201,73 @@ export default function StaticPage() {
                 const storageKey = `generated_solution_${solutionId}`;
                 console.log('尝试从localStorage加载，键:', storageKey);
                 
-                const existingSolution = localStorage.getItem(storageKey);
+                let existingSolution = localStorage.getItem(storageKey);
                 if (!existingSolution) {
-                    throw new Error(`未找到已生成的解决方案 (ID: ${solutionId})`);
+                    console.log(`未找到已生成的解决方案 (ID: ${solutionId})，尝试获取基础数据重新生成`);
+                    
+                    // 尝试获取基础解决方案数据
+                    const baseSolutionKey = `solution_${solutionId}`;
+                    const baseSolutionData = localStorage.getItem(baseSolutionKey);
+                    
+                    if (baseSolutionData) {
+                        const baseSolution = JSON.parse(baseSolutionData);
+                        console.log('找到基础解决方案数据，尝试重新生成:', baseSolution);
+                        
+                        if (baseSolution.companyInfo && baseSolution.recommendations) {
+                            // 重新生成解决方案
+                            try {
+                                // 显示重新生成提示
+                                setLoading(true);
+                                setError('正在重新生成解决方案，请稍候...');
+                                
+                                const regeneratedSolution = await aiSolutionService.generateAISolution(
+                                    baseSolution.companyInfo,
+                                    baseSolution.recommendations
+                                );
+                                
+                                if (regeneratedSolution) {
+                                    console.log('重新生成解决方案成功:', regeneratedSolution);
+                                    // 保存到localStorage
+                                    localStorage.setItem(storageKey, JSON.stringify(regeneratedSolution));
+                                    setSolution(regeneratedSolution);
+                                    setError(null);
+                                    return;
+                                }
+                            } catch (regenerateError) {
+                                console.error('重新生成解决方案失败:', regenerateError);
+                                // 继续执行，返回错误信息
+                            }
+                        }
+                    } else {
+                        // 尝试查找该公司的其他解决方案
+                        if (companyName) {
+                            console.log(`尝试查找公司 ${companyName} 的其他解决方案...`);
+                            
+                            const allKeys = Object.keys(localStorage);
+                            const generatedSolutionKeys = allKeys.filter(key => 
+                                key.startsWith(`generated_solution_${companyName}_`) && key !== storageKey
+                            ).sort().reverse();
+                            
+                            if (generatedSolutionKeys.length > 0) {
+                                console.log(`找到公司 ${companyName} 的其他解决方案:`, generatedSolutionKeys);
+                                const latestSolution = localStorage.getItem(generatedSolutionKeys[0]);
+                                
+                                if (latestSolution) {
+                                    console.log('使用该公司的最新解决方案数据');
+                                    const parsedSolution = JSON.parse(latestSolution);
+                                    
+                                    // 复制到当前解决方案ID
+                                    localStorage.setItem(storageKey, latestSolution);
+                                    
+                                    setSolution(parsedSolution);
+                                    setError(null);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                    
+                    throw new Error(`未找到已生成的解决方案 (ID: ${solutionId})，且无法重新生成`);
                 }
 
                 console.log('使用localStorage中的解决方案');
@@ -222,10 +296,88 @@ export default function StaticPage() {
     }
 
     if (error) {
+        // 尝试重新生成解决方案的处理函数
+        const handleRegenerateSolution = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+                
+                if (!encodedSolutionId) {
+                    throw new Error('缺少解决方案ID');
+                }
+                
+                const solutionId = decodeURIComponent(encodedSolutionId);
+                console.log('尝试重新生成解决方案，ID:', solutionId);
+                
+                // 获取基础数据
+                const baseSolutionKey = `solution_${solutionId}`;
+                const baseSolutionData = localStorage.getItem(baseSolutionKey);
+                
+                if (!baseSolutionData) {
+                    throw new Error('未找到基础解决方案数据，无法重新生成');
+                }
+                
+                const baseSolution = JSON.parse(baseSolutionData);
+                console.log('找到基础解决方案数据，重新生成:', baseSolution);
+                
+                if (!baseSolution.companyInfo || !baseSolution.recommendations) {
+                    throw new Error('基础解决方案数据不完整，无法重新生成');
+                }
+                
+                // 重新生成解决方案
+                const regeneratedSolution = await aiSolutionService.generateAISolution(
+                    baseSolution.companyInfo,
+                    baseSolution.recommendations
+                );
+                
+                if (!regeneratedSolution) {
+                    throw new Error('重新生成解决方案失败：未获取到生成的解决方案');
+                }
+                
+                console.log('重新生成解决方案成功:', regeneratedSolution);
+                
+                // 保存到localStorage
+                const storageKey = `generated_solution_${solutionId}`;
+                localStorage.setItem(storageKey, JSON.stringify(regeneratedSolution));
+                
+                // 更新页面状态
+                setSolution(regeneratedSolution);
+                setError(null);
+                
+            } catch (error) {
+                console.error('重新生成解决方案失败:', error);
+                setError(error instanceof Error ? error.message : '重新生成解决方案失败');
+            } finally {
+                setLoading(false);
+            }
+        };
+        
         return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-                <Typography color="error">{error}</Typography>
-            </Box>
+            <Container sx={{ py: 8, minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                <Paper sx={{ p: 4, maxWidth: 600, width: '100%', textAlign: 'center', borderRadius: 2 }}>
+                    <Typography variant="h4" color="error" gutterBottom>
+                        加载解决方案失败
+                    </Typography>
+                    <Typography variant="body1" sx={{ mb: 4 }}>
+                        {error}
+                    </Typography>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
+                        <Button 
+                            variant="contained" 
+                            color="primary"
+                            onClick={handleRegenerateSolution}
+                        >
+                            重新生成解决方案
+                        </Button>
+                        <Button 
+                            variant="outlined"
+                            onClick={() => window.history.back()}
+                        >
+                            返回上一页
+                        </Button>
+                    </Box>
+                </Paper>
+            </Container>
         );
     }
 

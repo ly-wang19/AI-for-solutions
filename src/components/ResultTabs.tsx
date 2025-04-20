@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
     Box,
     Tab,
@@ -147,6 +147,7 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
     const [value, setValue] = React.useState(0);
     const navigate = useNavigate();
     const location = useLocation();
+    const solutionGeneratedRef = useRef(false);
     
     console.log('ResultTabs render:', {
         companyInfo,
@@ -159,30 +160,35 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
     const effectiveCompanyInfo = location.state?.companyInfo || companyInfo;
     const effectiveAiRecommendations = location.state?.recommendations || aiRecommendations;
 
-    if (!effectiveCompanyInfo) {
-        console.log('No companyInfo, returning null');
-        return null;
-    }
-
-    const handleOpenSolution = async () => {
-        // 查找最近生成的解决方案ID
-        const solutionKeys = Object.keys(localStorage).filter(key => key.startsWith('generated_solution_'));
-        console.log('找到的解决方案键:', solutionKeys);
-        
-        if (solutionKeys.length === 0) {
-            console.log('没有找到已生成的解决方案，将为当前公司生成新的解决方案');
+    // 自动生成平台的逻辑
+    useEffect(() => {
+        const autoGenerateSolution = async () => {
+            // 防止重复生成
+            if (solutionGeneratedRef.current) {
+                console.log('已经生成过解决方案，不再重复生成');
+                return;
+            }
             
+            // 确保有有效数据
             if (!effectiveCompanyInfo || !effectiveAiRecommendations || effectiveAiRecommendations.length === 0) {
-                console.error('没有足够的数据来生成解决方案');
+                console.log('没有足够的数据来自动生成解决方案');
                 return;
             }
             
             try {
-                // 生成唯一的解决方案ID
-                const solutionId = `${effectiveCompanyInfo.name}_${Date.now()}`;
-                console.log('生成的solutionId:', solutionId);
+                console.log('检测到有效的公司数据和推荐方案，自动生成平台方案...');
+                solutionGeneratedRef.current = true;
                 
-                // 将解决方案数据保存到localStorage
+                // 创建新的解决方案ID
+                const companyName = effectiveCompanyInfo.name;
+                const currentTimestamp = Date.now();
+                const solutionId = `${companyName}_${currentTimestamp}`;
+                console.log('为公司生成的新解决方案ID:', solutionId);
+                
+                // 清理旧的解决方案，避免使用错误的公司数据
+                cleanupOldSolutions(companyName);
+                
+                // 保存基础数据
                 const solutionData = {
                     companyInfo: effectiveCompanyInfo,
                     recommendations: effectiveAiRecommendations,
@@ -212,33 +218,143 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
                 const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
                 console.log('打开静态页面的URL:', staticPageUrl);
                 window.open(staticPageUrl, '_blank');
-                return;
             } catch (error) {
-                console.error('生成解决方案失败:', error);
+                console.error('自动生成解决方案失败:', error);
+                // 如果生成失败，重置标记以便于下次重试
+                solutionGeneratedRef.current = false;
+            }
+        };
+        
+        // 当aiRecommendations变化时，自动生成解决方案
+        if (effectiveAiRecommendations && effectiveAiRecommendations.length > 0) {
+            autoGenerateSolution();
+        }
+    }, [effectiveCompanyInfo, effectiveAiRecommendations]);
+
+    // 清理旧的解决方案，确保只保留当前公司的最新解决方案
+    const cleanupOldSolutions = (companyName: string) => {
+        try {
+            // 防止清理其他公司的解决方案
+            if (!companyName) return;
+            
+            console.log(`清理公司 ${companyName} 的旧解决方案...`);
+            
+            // 查找所有解决方案
+            const allKeys = Object.keys(localStorage);
+            
+            // 筛选出当前公司的解决方案
+            const companyPrefix = `generated_solution_${companyName}_`;
+            const companyBasicPrefix = `solution_${companyName}_`;
+            
+            // 保留最新的5个解决方案，删除更早的
+            const companyGeneratedSolutions = allKeys.filter(key => 
+                key.startsWith(companyPrefix)
+            ).sort().reverse();
+            
+            const companyBasicSolutions = allKeys.filter(key => 
+                key.startsWith(companyBasicPrefix)
+            ).sort().reverse();
+            
+            if (companyGeneratedSolutions.length > 5) {
+                const toDelete = companyGeneratedSolutions.slice(5);
+                console.log(`删除${toDelete.length}个旧的生成解决方案`, toDelete);
+                toDelete.forEach(key => localStorage.removeItem(key));
+            }
+            
+            if (companyBasicSolutions.length > 5) {
+                const toDelete = companyBasicSolutions.slice(5);
+                console.log(`删除${toDelete.length}个旧的基础解决方案`, toDelete);
+                toDelete.forEach(key => localStorage.removeItem(key));
+            }
+        } catch (error) {
+            console.error('清理旧解决方案出错:', error);
+        }
+    };
+
+    if (!effectiveCompanyInfo) {
+        console.log('No companyInfo, returning null');
+        return null;
+    }
+
+    const handleOpenSolution = async () => {
+        // 如果没有有效的公司信息，不继续处理
+        if (!effectiveCompanyInfo || !effectiveCompanyInfo.name) {
+            console.error('缺少公司信息，无法打开解决方案');
+            return;
+        }
+        
+        const companyName = effectiveCompanyInfo.name;
+        
+        // 查找当前公司的最近生成的解决方案ID
+        const companyPrefix = `generated_solution_${companyName}_`;
+        const solutionKeys = Object.keys(localStorage)
+            .filter(key => key.startsWith(companyPrefix))
+            .sort()
+            .reverse(); // 按时间倒序
+            
+        console.log(`找到公司 ${companyName} 的解决方案键:`, solutionKeys);
+        
+        if (solutionKeys.length > 0) {
+            // 获取最新的解决方案ID
+            const latestSolutionKey = solutionKeys[0]; // 取最新的一个
+            const existingSolutionId = latestSolutionKey.replace('generated_solution_', '');
+            console.log(`使用公司 ${companyName} 的现有解决方案ID:`, existingSolutionId);
+            
+            // 验证解决方案数据是否存在
+            const solutionData = localStorage.getItem(latestSolutionKey);
+            if (solutionData) {
+                const staticPageUrl = `/static/${encodeURIComponent(existingSolutionId)}`;
+                console.log('打开静态页面的URL:', staticPageUrl);
+                window.open(staticPageUrl, '_blank');
                 return;
             }
         }
         
-        // 获取最新的解决方案ID
-        const latestSolutionKey = solutionKeys.sort().pop();
-        if (!latestSolutionKey) {
-            console.error('无法获取解决方案ID');
+        // 如果没有找到有效的解决方案，生成新的
+        if (!effectiveCompanyInfo || !effectiveAiRecommendations || effectiveAiRecommendations.length === 0) {
+            console.error('没有足够的数据来生成解决方案');
             return;
         }
         
-        const solutionId = latestSolutionKey.replace('generated_solution_', '');
-        console.log('使用的解决方案ID:', solutionId);
-        
-        // 验证解决方案数据是否存在
-        const solutionData = localStorage.getItem(latestSolutionKey);
-        if (!solutionData) {
-            console.error('解决方案数据不存在');
-            return;
+        try {
+            // 生成唯一的解决方案ID
+            const currentTimestamp = Date.now();
+            const solutionId = `${companyName}_${currentTimestamp}`;
+            console.log('为公司生成新的解决方案ID:', solutionId);
+            
+            // 将解决方案数据保存到localStorage
+            const solutionData = {
+                companyInfo: effectiveCompanyInfo,
+                recommendations: effectiveAiRecommendations,
+                generatedAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem(`solution_${solutionId}`, JSON.stringify(solutionData));
+            
+            // 生成解决方案
+            console.log('开始调用AI生成解决方案...');
+            const generatedSolution = await aiSolutionService.generateAISolution(
+                effectiveCompanyInfo,
+                effectiveAiRecommendations
+            );
+            
+            if (!generatedSolution) {
+                throw new Error('生成解决方案失败：未获取到生成的解决方案');
+            }
+            
+            console.log('解决方案生成成功:', generatedSolution);
+            
+            // 保存生成的解决方案
+            localStorage.setItem(`generated_solution_${solutionId}`, JSON.stringify(generatedSolution));
+            console.log('保存到localStorage的generatedSolution:', generatedSolution);
+            
+            // 在新标签页打开静态页面
+            const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
+            console.log('打开静态页面的URL:', staticPageUrl);
+            window.open(staticPageUrl, '_blank');
+        } catch (error) {
+            console.error('生成解决方案失败:', error);
         }
-        
-        const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
-        console.log('打开静态页面的URL:', staticPageUrl);
-        window.open(staticPageUrl, '_blank');
     };
 
     // 从 effectiveCompanyInfo 中获取竞品分析数据
