@@ -3,6 +3,10 @@ import cors from 'cors';
 import bodyParser from 'body-parser';
 import { AISearchService } from './services/AISearchService';
 
+// 解析命令行参数
+const args = process.argv.slice(2);
+const headlessMode = !args.includes('--show-browser');
+
 // 创建Express应用
 const app = express();
 const PORT = 3001;
@@ -16,14 +20,16 @@ app.use(cors({
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// 创建AI搜索服务实例
-const aiSearchService = new AISearchService();
+// 创建AI搜索服务实例，传入有头/无头模式设置
+const aiSearchService = new AISearchService(headlessMode);
+console.log(`AI搜索服务已初始化，浏览器模式: ${headlessMode ? '无头(不可见)' : '有头(可见)'}`);
 
 // 健康检查端点
 app.get('/', (req, res) => {
     res.status(200).json({ 
         status: 'ok', 
         message: 'AI搜索服务运行正常',
+        browserMode: headlessMode ? 'headless' : 'visible',
         timestamp: new Date().toISOString()
     });
 });
@@ -40,7 +46,7 @@ app.post('/api/test-mitata', async (req, res) => {
         }
         
         // 创建新的AISearchService实例，避免并发问题
-        const testService = new AISearchService();
+        const testService = new AISearchService(headlessMode);
         const result = await testService.searchMitata(query);
         
         return res.status(200).json({
@@ -71,7 +77,7 @@ app.post('/api/test-deepseek', async (req, res) => {
         }
         
         // 创建新的AISearchService实例，避免并发问题
-        const testService = new AISearchService();
+        const testService = new AISearchService(headlessMode);
         const result = await testService.searchDeepSeek(query);
         
         return res.status(200).json({
@@ -82,6 +88,37 @@ app.post('/api/test-deepseek', async (req, res) => {
         });
     } catch (error) {
         console.error(`测试DeepSeek引擎失败:`, error);
+        return res.status(500).json({ 
+            error: '引擎测试失败',
+            message: error instanceof Error ? error.message : '未知错误',
+            timestamp: new Date().toISOString()
+        });
+    }
+});
+
+// 测试百度搜索端点
+app.post('/api/test-baidu', async (req, res) => {
+    try {
+        const { query } = req.body;
+        
+        console.log(`测试百度搜索引擎，查询: "${query}"`);
+        
+        if (!query) {
+            return res.status(400).json({ error: '请提供搜索查询' });
+        }
+        
+        // 创建新的AISearchService实例，避免并发问题
+        const testService = new AISearchService(headlessMode);
+        const result = await testService.searchBaidu(query);
+        
+        return res.status(200).json({
+            engine: '百度',
+            query,
+            result,
+            timestamp: new Date().toISOString()
+        });
+    } catch (error) {
+        console.error(`测试百度搜索引擎失败:`, error);
         return res.status(500).json({ 
             error: '引擎测试失败',
             message: error instanceof Error ? error.message : '未知错误',
@@ -102,7 +139,7 @@ app.post('/api/test-quark', async (req, res) => {
         }
         
         // 创建新的AISearchService实例，避免并发问题
-        const testService = new AISearchService();
+        const testService = new AISearchService(headlessMode);
         const result = await testService.searchQuarkAI(query);
         
         return res.status(200).json({
@@ -161,10 +198,16 @@ app.post('/api/ai-search', async (req, res) => {
 // 启动服务器
 app.listen(PORT, () => {
     console.log(`独立AI搜索服务器运行在 http://localhost:${PORT}`);
+    console.log(`浏览器模式: ${headlessMode ? '无头(不可见)' : '有头(可见)'}`);
     console.log('可用的API端点:');
-    console.log(`- GET  /                  - 健康检查`);
-    // console.log(`- POST /api/test-mitata    - 测试秘塔搜索`);
-    console.log(`- POST /api/test-deepseek  - 测试DeepSeek搜索`);
-    // console.log(`- POST /api/test-quark     - 测试夸克AI搜索`);
-    // console.log(`- POST /api/ai-search      - 所有引擎搜索`);
+    console.log(`- GET  /                   - 健康检查`);
+    console.log(`- POST /api/test-mitata     - 测试秘塔搜索`);
+    console.log(`- POST /api/test-deepseek   - 测试DeepSeek搜索`);
+    console.log(`- POST /api/test-baidu      - 测试百度搜索`);
+    console.log(`- POST /api/test-quark      - 测试夸克AI搜索`);
+    console.log(`- POST /api/ai-search       - 所有引擎搜索`);
+    console.log('');
+    console.log('使用方法提示:');
+    console.log('- 运行时添加 --show-browser 参数可启用浏览器可见模式');
+    console.log('  例如: ts-node standalone.ts --show-browser');
 }); 
