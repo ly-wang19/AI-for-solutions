@@ -390,7 +390,7 @@ export class ReportService {
         
         // 使用后端代理API
         return axios.post(
-          `${API_BASE_URL}/api/scraper/serper`,
+          `${API_BASE_URL}/api/scrape/serper`,
           {
             q: query,
             gl: 'cn',
@@ -403,7 +403,7 @@ export class ReportService {
         ).catch(error => {
           console.error(`搜索"${keyword}"失败:`, error);
           // 如果后端代理失败，尝试使用备选搜索API
-          return axios.get(`${API_BASE_URL}/api/scraper/search?q=${encodeURIComponent(query)}`)
+          return axios.get(`${API_BASE_URL}/api/scrape/search?q=${encodeURIComponent(query)}`)
             .then(response => {
               // 将备选API的结果转换成Serper格式
               return {

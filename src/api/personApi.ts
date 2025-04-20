@@ -525,7 +525,7 @@ ${index + 1}. ${result.title || '未知标题'}
       let photoUrl = '';
       try {
         const photoSearchResponse = await axios.post(
-          `${BACKEND_API_URL}/api/scraper/serper`,
+          `${BACKEND_API_URL}/api/scrape/serper`,
           { 
             q: `${name} 照片`, 
             gl: 'cn', 
@@ -550,7 +550,7 @@ ${index + 1}. ${result.title || '未知标题'}
       
       try {
         console.log('尝试获取百度百科数据...');
-        baiduData = await axios.get(`${BACKEND_API_URL}/api/scraper/baidu/${encodeURIComponent(name)}`, {
+        baiduData = await axios.get(`${BACKEND_API_URL}/api/scrape/baidu/${encodeURIComponent(name)}`, {
           timeout: 45000, // 增加超时时间到45秒
         });
         console.log('百度百科数据获取成功');
@@ -562,7 +562,7 @@ ${index + 1}. ${result.title || '未知标题'}
       
       try {
         console.log('尝试获取维基百科数据...');
-        wikiData = await axios.get(`${BACKEND_API_URL}/api/scraper/wiki/${encodeURIComponent(name)}`, {
+        wikiData = await axios.get(`${BACKEND_API_URL}/api/scrape/wiki/${encodeURIComponent(name)}`, {
           timeout: 45000, // 增加超时时间到45秒
         });
         console.log('维基百科数据获取成功');
@@ -592,13 +592,13 @@ ${index + 1}. ${result.title || '未知标题'}
           
           const [baiduWikiResult, wikipediaResult] = await Promise.all([
             axios.post(
-              `${BACKEND_API_URL}/api/scraper/serper`,
+              `${BACKEND_API_URL}/api/scrape/serper`,
               { q: keywordsToBaiduWiki, gl: 'cn', hl: 'zh-cn', num: 1 },
               { timeout: 30000 }
             ).catch(() => null),
             
             axios.post(
-              `${BACKEND_API_URL}/api/scraper/serper`,
+              `${BACKEND_API_URL}/api/scrape/serper`,
               { q: keywordsToWikipedia, gl: 'cn', hl: 'zh-cn', num: 1 },
               { timeout: 30000 }
             ).catch(() => null)
@@ -644,7 +644,7 @@ ${index + 1}. ${result.title || '未知标题'}
         const batch = keywords.slice(i, i + batchSize);
         const batchPromises = batch.map(keyword => 
           axios.post(
-            `${BACKEND_API_URL}/api/scraper/serper`,
+            `${BACKEND_API_URL}/api/scrape/serper`,
             {
               q: `${keyword}`,
               gl: 'cn',
@@ -1050,7 +1050,7 @@ ${index + 1}. ${result.title || '未知标题'}
         const batch = keywords.slice(i, i + batchSize);
         const batchPromises = batch.map(keyword => 
           axios.post(
-            `${BACKEND_API_URL}/api/scraper/serper`,
+            `${BACKEND_API_URL}/api/scrape/serper`,
             {
               q: keyword,
               gl: 'cn',

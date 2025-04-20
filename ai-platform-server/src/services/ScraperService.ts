@@ -23,10 +23,19 @@ export class ScraperService {
 
         console.log('初始化Chrome WebDriver...');
         
+        // 生成唯一的用户数据目录
+        const tempDir = path.join(__dirname, '../../chrome-user-data', `chrome-data-${Date.now()}-${Math.floor(Math.random() * 10000)}`);
+        console.log(`使用临时用户数据目录: ${tempDir}`);
+        
+        // 确保目录存在
+        if (!fs.existsSync(path.dirname(tempDir))) {
+            fs.mkdirSync(path.dirname(tempDir), { recursive: true });
+        }
+        
         // 配置Chrome选项
         const options = new chrome.Options();
         options.addArguments(
-            // '--headless',            // 无头模式
+            '--headless',            // 无头模式
             '--disable-gpu',         // 禁用GPU加速
             '--no-sandbox',          // 禁用沙盒模式
             '--disable-dev-shm-usage', // 禁用/dev/shm使用
@@ -34,13 +43,14 @@ export class ScraperService {
             '--disable-infobars',    // 禁用信息栏
             '--disable-extensions',  // 禁用扩展
             '--disable-popup-blocking', // 禁用弹窗拦截
-            '--lang=zh-CN'           // 设置语言为中文
+            '--lang=zh-CN',           // 设置语言为中文
+            `--user-data-dir=${tempDir}` // 指定唯一的用户数据目录
         );
         
         // 初始化WebDriver
         this.driver = await new Builder()
           .forBrowser('chrome')
-            .setChromeOptions(options)
+          .setChromeOptions(options)
           .build();
 
         // 设置页面加载超时

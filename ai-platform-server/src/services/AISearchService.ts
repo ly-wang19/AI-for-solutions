@@ -16,6 +16,17 @@ interface LinkItem {
     url?: string;
 }
 
+
+// 配置选择器
+const SELECTORS = {
+    INPUT_BOX: By.id('chat-input-box'),
+    RESULT_CONTENT: By.css('[class*="marklang"]'),
+    REFERENCE_ITEM: By.css('[class*="reference-item"]'),
+    REFERENCE_TITLE: By.css('[class*="title"]'),
+    REFERENCE_SOURCE: By.css('[class*="ource"]'),
+  };
+  
+
 export class AISearchService {
     private scraperService: ScraperService;
 
@@ -342,10 +353,10 @@ export class AISearchService {
     
             // 获取内容结果
             const content = await this.extractContent(driver);
-            
+            console.log(content)
             // 获取参考链接
             const links = await this.extractReferences(driver);
-    
+            console.log(links)
             return {
                 content: content.trim(),
                 links: links,
@@ -364,86 +375,45 @@ export class AISearchService {
             await this.scraperService.close();
         }
     }
-    
-    private async waitForResults(driver: WebDriver): Promise<void> {
-        try {
-            // 双重等待策略：先固定等待再轮询检查
-            await new Promise(resolve => setTimeout(resolve, 5000));
-            
-            const maxAttempts = 5;
-            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-                const results = await driver.findElements(By.xpath('//*[@id="1"]/div'));
-                if (results.length > 0) {
-                    const isVisible = await results[0].isDisplayed();
-                    if (isVisible) return;
-                }
-                await new Promise(resolve => setTimeout(resolve, 2000));
-            }
-            throw new Error('结果加载超时');
-        } catch (error) {
-            console.log('使用标准等待方法未找到结果内容');
-            throw error;
-        }
-    }
-    
     private async extractContent(driver: WebDriver): Promise<string> {
-        try {
-            const contentElement = await driver.findElement(By.xpath('//*[@id="1"]/div'));
-            return await contentElement.getText();
-        } catch (error) {
-            console.log('内容提取失败，尝试备用方案');
-            return await this.extractFallbackContent(driver);
-        }
+        const contentElement = await driver.findElement(SELECTORS.RESULT_CONTENT);
+        const content = await contentElement.getText();
+        return content;
     }
-    
-    private async extractFallbackContent(driver: WebDriver): Promise<string> {
-        let content = '';
-        try {
-            const elements = await driver.findElements(By.css('.marklang, .cosd-markdown-content'));
-            for (const element of elements) {
-                if (await element.isDisplayed()) {
-                    content += await element.getText() + '\n';
-                }
-            }
-            return content;
-        } catch (error) {
-            console.log('备用内容提取失败，返回body文本');
-            return await driver.findElement(By.css('body')).getText();
-        }
-    }
-    
     private async extractReferences(driver: WebDriver): Promise<LinkItem[]> {
         const links: LinkItem[] = [];
         try {
-            const referenceContainer = await driver.findElement(By.xpath('//*[@id="0"]/div/div/div[2]/div[2]'));
-            const items = await referenceContainer.findElements(By.css('.reference-item_1ztmo_1'));
-    
-            for (const item of items) {
-                try {
-                    const titleElement = await item.findElement(By.css('.text_1ztmo_26'));
-                    const sourceElement = await item.findElement(By.css('.source_1ztmo_32'));
-                    
-                    const title = await titleElement.getText();
-                    const source = await sourceElement.getText();
-                    
-                    // 尝试提取真实链接
-                    const actualLink = await this.extractActualLink(item);
-                    
-                    links.push({
-                        title: title,
-                        source: source,
-                        url: actualLink || ''
-                    });
-                } catch (e) {
-                    console.log('单个引用项提取失败:', e);
-                }
+          const items = await driver.findElements(SELECTORS.REFERENCE_ITEM);
+          for (const item of items) {
+            try {
+              const title = await item.findElement(SELECTORS.REFERENCE_TITLE).getText();
+              const source = await item.findElement(SELECTORS.REFERENCE_SOURCE).getText();
+              const url = await this.extractActualLink(item);
+              links.push({ title, source, url });
+            } catch (e) {
+              console.error('提取单个引用失败:', e);
             }
+          }
         } catch (error) {
-            console.log('结构化引用提取失败，尝试查找所有链接');
-            return await this.extractAllLinks(driver);
+          console.log('结构化引用提取失败，回退到全链接提取');
+          return this.extractAllLinks(driver);
         }
         return links;
-    }
+      }
+      
+    private async waitForResults(driver: WebDriver): Promise<void> {
+        await driver.wait(
+          until.elementLocated(SELECTORS.RESULT_CONTENT),
+          15000,
+          '结果内容未加载'
+        );
+        const contentElement = await driver.findElement(SELECTORS.RESULT_CONTENT);
+        await driver.wait(
+          until.elementTextMatches(contentElement, /\S/), // 等待非空文本
+          10000
+        );
+      }
+      
     
     // 或直接在参数位置使用类型引用（备用方案）
     private async extractActualLink(element: import('selenium-webdriver').WebElement): Promise<string> {

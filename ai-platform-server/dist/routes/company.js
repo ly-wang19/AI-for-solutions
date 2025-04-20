@@ -40,26 +40,5 @@ router.get("/:name", async (req, res) => {
         }
     }
 });
-// 保存公司的推荐方案
-router.post("/:name/recommendations", async (req, res) => {
-    try {
-        const company = await companyService.getCompanyByName(req.params.name);
-        if (!company) {
-            return res.status(404).json({ error: "未找到公司" });
-        }
-        const recommendations = req.body;
-        await companyService.saveRecommendations(req.params.name, recommendations);
-        res.json({ message: "推荐方案保存成功" });
-    }
-    catch (error) {
-        console.error("保存推荐方案失败:", error);
-        if (error instanceof Error) {
-            res.status(500).json({ error: error.message });
-        }
-        else {
-            res.status(500).json({ error: "发生未知错误" });
-        }
-    }
-});
 exports.default = router;
 //# sourceMappingURL=company.js.map

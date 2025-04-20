@@ -1440,7 +1440,316 @@ AI搜人功能，写一下提示词，使之尽可能完整！
 检查一下：
 1、公司实体、推荐方案实体字段对齐数据库，postgresql://ai_platform_tpm2_user:R0BxT3i17Nsr0Y9r8U9UhJSepw75xemK@dpg-d01kcubuibrs73at87pg-a.oregon-postgres.render.com/ai_platform_tpm2
 2、检查一下数据库的表结构，是否正确。
+
+curl -s http://localhost:3001/api/companies
+curl -s https://ai-platform-api-wwfq.onrender.com/api/companies
 3、测试数据库连接是否正常保存获取数据。
 4、命令行检查后端请求，是否正常
 5、再检查前端调用是否正常
 以上逐一测试
+
+
+修改百度爬虫：
+//搜索
+
+百度搜索
+
+网站：https://chat.baidu.com/search?pd=csaitab&setype=csaitab&source=pc_csaitab&extParams=%7B%22enter_type%22%3A%22search_b_tab%22%2C%22sa%22%3A%22vs_tab%22%7D&word=&dyTabStr=MCwxMiwzLDEsMiwxMyw3LDYsNSw5
+输入框：//*[@id="chat-input-box"]
+<div id="chat-input-box" class="
+                            cs-pc-input-custom
+                            input-fields
+                            no-empty-input
+                            empty-input-multi-line
+                            
+                            input-fields-multi-line
+                        " contenteditable="true" enterkeyhint="send" placeholder="">人工智能</div>
+回车进行搜索
+
+获取结果：
+内容xpath：//*[@id="1"]/div，获取下面的网页内容。
+
+<div class="cosd-markdown-content cosd-markdown-content-typingall" style="height: auto;"><div class="marklang">
+                    <h3>人工智能（AI）综合解析</h3>
+<h4>一、定义与技术发展</h4>
+<p class="marklang-paragraph">人工智能是模拟、延伸和扩展人类智能的理论与技术体系，涵盖机器人、自然语言处理、机器学习等领域，被视为新一轮科技革命的核心驱动力‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1346--><span class="cos-tooltip cosd-citation"><!--1349--><span class="cosd-citation-citationId ">3</span><!--1349--></span><!--1347--><!--1350--><!--1350--><!--1346--></span></span>。其发展经历了符号主义、连接主义到深度学习与强化学习的演变，逐步突破逻辑推理局限，实现复杂数据的高效处理与自适应决策‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1352--><span class="cos-tooltip cosd-citation"><!--1355--><span class="cosd-citation-citationId ">3</span><!--1355--></span><!--1353--><!--1356--><!--1356--><!--1352--></span><span rl-type="stop"><!--1358--><span class="cos-tooltip cosd-citation"><!--1361--><span class="cosd-citation-citationId ">8</span><!--1361--></span><!--1359--><!--1362--><!--1362--><!--1358--></span></span>。当前技术聚焦大模型开发，但伴随算力需求激增与伦理争议，需平衡创新与风险治理‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1364--><span class="cos-tooltip cosd-citation"><!--1367--><span class="cosd-citation-citationId ">3</span><!--1367--></span><!--1365--><!--1368--><!--1368--><!--1364--></span><span rl-type="stop"><!--1370--><span class="cos-tooltip cosd-citation"><!--1373--><span class="cosd-citation-citationId ">8</span><!--1373--></span><!--1371--><!--1374--><!--1374--><!--1370--></span></span>。</p>
+<h4>二、应用场景与产业实践</h4>
+<ol>
+<li>‌<strong>政府治理</strong>‌：AI在决策支持、社会治理中发挥潜力，如优化城市管理、提升公共服务效率，但需警惕技术依赖导致决策自主性削弱‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1376--><span class="cos-tooltip cosd-citation"><!--1379--><span class="cosd-citation-citationId ">1</span><!--1379--></span><!--1377--><!--1380--><!--1380--><!--1376--></span><span rl-type="stop"><!--1382--><span class="cos-tooltip cosd-citation"><!--1385--><span class="cosd-citation-citationId ">2</span><!--1385--></span><!--1383--><!--1386--><!--1386--><!--1382--></span></span>。</li>
+<li>‌<strong>工业与民生</strong>‌：推动新型工业智能化转型，探索医疗诊断、交通优化等垂直领域应用，通过数据共享提升服务精准度‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1388--><span class="cos-tooltip cosd-citation"><!--1391--><span class="cosd-citation-citationId ">1</span><!--1391--></span><!--1389--><!--1392--><!--1392--><!--1388--></span><span rl-type="stop"><!--1394--><span class="cos-tooltip cosd-citation"><!--1397--><span class="cosd-citation-citationId ">3</span><!--1397--></span><!--1395--><!--1398--><!--1398--><!--1394--></span></span>。</li>
+<li>‌<strong>消费场景</strong>‌：生成式AI广泛应用，如问答助手（77.6%用户使用）、办公工具（45.5%），逐步渗透日常生活‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1400--><span class="cos-tooltip cosd-citation"><!--1403--><span class="cosd-citation-citationId ">3</span><!--1403--></span><!--1401--><!--1404--><!--1404--><!--1400--></span></span>。</li>
+</ol>
+<h4>三、治理挑战与国际协作</h4>
+<ol>
+<li>‌<strong>人权风险</strong>‌：AI可能侵害隐私权、平等权（如算法歧视）及劳动权，数据跨境滥用问题突出，需完善立法保障与技术管控‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1406--><span class="cos-tooltip cosd-citation"><!--1409--><span class="cosd-citation-citationId ">2</span><!--1409--></span><!--1407--><!--1410--><!--1410--><!--1406--></span><span rl-type="stop"><!--1412--><span class="cos-tooltip cosd-citation"><!--1415--><span class="cosd-citation-citationId ">3</span><!--1415--></span><!--1413--><!--1416--><!--1416--><!--1412--></span></span>。</li>
+<li>‌<strong>国际合作</strong>‌：各国加速构建治理体系，推动跨国协同立法（如联合国、欧盟框架），强调开源生态与多元价值共存，避免技术垄断‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1418--><span class="cos-tooltip cosd-citation"><!--1421--><span class="cosd-citation-citationId ">2</span><!--1421--></span><!--1419--><!--1422--><!--1422--><!--1418--></span><span rl-type="stop"><!--1424--><span class="cos-tooltip cosd-citation"><!--1427--><span class="cosd-citation-citationId ">8</span><!--1427--></span><!--1425--><!--1428--><!--1428--><!--1424--></span></span>。</li>
+<li>‌<strong>安全与伦理</strong>‌：需防范数据泄露、误诊风险等技术副作用，建立动态容错机制，确保AI部署符合安全规范‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1430--><span class="cos-tooltip cosd-citation"><!--1433--><span class="cosd-citation-citationId ">1</span><!--1433--></span><!--1431--><!--1434--><!--1434--><!--1430--></span><span rl-type="stop"><!--1436--><span class="cos-tooltip cosd-citation"><!--1439--><span class="cosd-citation-citationId ">3</span><!--1439--></span><!--1437--><!--1440--><!--1440--><!--1436--></span></span>。</li>
+</ol>
+<h4>四、社会文化影响</h4>
+<ol>
+<li>‌<strong>认知革新</strong>‌：AI挑战传统智能定义，推动认知科学与神经科学研究，重塑人机关系中的伦理边界‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1442--><span class="cos-tooltip cosd-citation"><!--1445--><span class="cosd-citation-citationId ">8</span><!--1445--></span><!--1443--><!--1446--><!--1446--><!--1442--></span></span>。</li>
+<li>‌<strong>文化表达</strong>‌：影视作品如《人工智能》（2001）探讨技术与人性的冲突，反映公众对AI伦理的深层思考‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1448--><span class="cos-tooltip cosd-citation"><!--1451--><span class="cosd-citation-citationId ">4</span><!--1451--></span><!--1449--><!--1452--><!--1452--><!--1448--></span><span rl-type="stop"><!--1454--><span class="cos-tooltip cosd-citation"><!--1457--><span class="cosd-citation-citationId ">7</span><!--1457--></span><!--1455--><!--1458--><!--1458--><!--1454--></span></span>。</li>
+</ol>
+<h4>五、未来趋势</h4>
+<p class="marklang-paragraph">全球竞争聚焦“主权AI”与“AI主权”博弈，发展中国家需平衡技术自主与人权保护，避免陷入数字鸿沟；国际社会亟需共建包容性规则，促进科技公平普惠‌<span disable-audio="true" disable-copy="true"><span rl-type="stop"><!--1460--><span class="cos-tooltip cosd-citation"><!--1463--><span class="cosd-citation-citationId ">2</span><!--1463--></span><!--1461--><!--1464--><!--1464--><!--1460--></span><span rl-type="stop"><!--1466--><span class="cos-tooltip cosd-citation"><!--1469--><span class="cosd-citation-citationId ">8</span><!--1469--></span><!--1467--><!--1470--><!--1470--><!--1466--></span></span>。</p>
+                </div></div>
+
+
+链接xpath：//*[@id="0"]/div/div/div[2]/div[2]
+
+
+<div data-show-area="" data-show-ext="{&quot;type&quot;:&quot;show&quot;,&quot;total_num&quot;:28,&quot;page&quot;:&quot;resultpage&quot;,&quot;value&quot;:&quot;answer_origin&quot;,&quot;enter_type&quot;:&quot;search_b_tab&quot;,&quot;valueInfo&quot;:[{&quot;component_name&quot;:&quot;thinkingSteps&quot;}],&quot;ask_model&quot;:&quot;DeepSeek-R1&quot;,&quot;satisfy_model&quot;:&quot;DeepSeek-R1&quot;}" class="component_1dozz_95" data-observered="true">
+        <div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1504--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/82d7f2f769603dc7afad4859b36fef81.jpeg@c_1,w_200,h_200,x_0,y_0" alt="头像"><!--1505--><!--1506--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">全市领导干部人工智能专题培训班举行</div>
+                <!--1508-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">澎湃新闻客户端</div>
+                <!--1508--><!--1507-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1510--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/ba26ecece89a484211d94d351868efa3.jpeg" alt="头像"><!--1511--><!--1512--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能或引发人权风险 专家建议推动跨国协同立法</div>
+                <!--1514-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">中国新闻网</div>
+                <!--1514--><!--1513-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1516--><img class="cos-avatar-img" src="https://mbs1.bdstatic.com/searchbox/mappconsole/image/20200630/db4d874a-872b-4b27-931d-775a91ed0003.png" alt="头像"><!--1517--><!--1518--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能</div>
+                <!--1520-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">百度百科</div>
+                <!--1520--><!--1519-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1522--><img class="cos-avatar-img" src="https://mbs1.bdstatic.com/searchbox/mappconsole/image/20200630/db4d874a-872b-4b27-931d-775a91ed0003.png" alt="头像"><!--1523--><!--1524--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能</div>
+                <!--1526-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">百度百科</div>
+                <!--1526--><!--1525-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1528--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/e32f05bcb4a68f541a83e411c2df71fb.jpeg" alt="头像"><!--1529--><!--1530--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能</div>
+                <!--1532-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">豆瓣</div>
+                <!--1532--><!--1531-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1534--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/7933f6cc504bd3afbe2998b32e81ce98.jpeg" alt="头像"><!--1535--><!--1536--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">15部让你对人工智能心生畏惧,重新审视人工智能利弊的电影</div>
+                <!--1538-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">胶片猴</div>
+                <!--1538--><!--1537-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1540--><img class="cos-avatar-img" src="https://b.bdstatic.com/searchbox/mappconsole/image/20190515/1a903998-822e-401b-a6b0-b86bd07efc96.png" alt="头像"><!--1541--><!--1542--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">电影《人工智能》:抱歉,告诉你生活的真相</div>
+                <!--1544-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">豆瓣电影</div>
+                <!--1544--><!--1543-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1546--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/3e64b1f6a9b204128acfb0240f89fcc5.jpeg" alt="头像"><!--1547--><!--1548--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能:重塑科学与技术发展的革新力量</div>
+                <!--1550-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">王教授视点</div>
+                <!--1550--><!--1549-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1552--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/ba26ecece89a484211d94d351868efa3.jpeg" alt="头像"><!--1553--><!--1554--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">专家:人工智能赋能人力资源助推服务生态全面升级</div>
+                <!--1556-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">中国新闻网</div>
+                <!--1556--><!--1555-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1558--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/a28d26704898f51abbfe7adf1f00a110.jpeg" alt="头像"><!--1559--><!--1560--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">辽宁省人工智能赋能高等教育高质量发展研讨会暨现代产业学院建设推进会在东北大学举办</div>
+                <!--1562-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">金台资讯</div>
+                <!--1562--><!--1561-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1564--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/82d7f2f769603dc7afad4859b36fef81.jpeg@c_1,w_200,h_200,x_0,y_0" alt="头像"><!--1565--><!--1566--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">北投人工智能算力中心项目签约入驻中国—东盟人工智能创新合作中心</div>
+                <!--1568-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">澎湃新闻客户端</div>
+                <!--1568--><!--1567-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1570--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/8232b7480a81be90c235617a6b5c54cb.jpeg" alt="头像"><!--1571--><!--1572--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">深圳全力构建人工智能创新生态</div>
+                <!--1574-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">经济日报</div>
+                <!--1574--><!--1573-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1576--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/90a3cc56048cc77b55e93b3d1ba00c0b.jpeg" alt="头像"><!--1577--><!--1578--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">方大集团东北制药开启人工智能新生态</div>
+                <!--1580-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">新浪财经</div>
+                <!--1580--><!--1579-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1582--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/5d25e49d8ecc92ded3930cc29ec52f08.jpeg" alt="头像"><!--1583--><!--1584--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">基层治理+人工智能!深圳大鹏新区聚力社区“强基”建设</div>
+                <!--1586-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">羊城派</div>
+                <!--1586--><!--1585-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1588--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/d400fe19b97213bee8a175348c25c88f.jpeg" alt="头像"><!--1589--><!--1590--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">全球首个人形机器人半马开跑:人工智能的终点在哪?</div>
+                <!--1592-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">红网</div>
+                <!--1592--><!--1591-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1594--><!--1595--><div class="cos-avatar-fallback"></div><!--1596--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">深化“数字浙江”建设 推动人工智能高质量发展</div>
+                <!--1598-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">央广网</div>
+                <!--1598--><!--1597-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1600--><img class="cos-avatar-img" src="https://mbs1.bdstatic.com/searchbox/mappconsole/image/20200630/db4d874a-872b-4b27-931d-775a91ed0003.png" alt="头像"><!--1601--><!--1602--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能</div>
+                <!--1604-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">百度百科</div>
+                <!--1604--><!--1603-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1606--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/82d7f2f769603dc7afad4859b36fef81.jpeg" alt="头像"><!--1607--><!--1608--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">不再只是噱头:人工智能参与电影和MV制作</div>
+                <!--1610-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">澎湃新闻</div>
+                <!--1610--><!--1609-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1612--><img class="cos-avatar-img" src="https://mbs1.bdstatic.com/searchbox/mappconsole/image/20200630/db4d874a-872b-4b27-931d-775a91ed0003.png" alt="头像"><!--1613--><!--1614--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能</div>
+                <!--1616-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">百度百科</div>
+                <!--1616--><!--1615-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1618--><img class="cos-avatar-img" src="https://b.bdstatic.com/searchbox/mappconsole/image/20190515/1a903998-822e-401b-a6b0-b86bd07efc96.png" alt="头像"><!--1619--><!--1620--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">此刻已是永恒——深度评电影《人工智能》</div>
+                <!--1622-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">豆瓣电影</div>
+                <!--1622--><!--1621-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1624--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/de6284eb5f8e680053bdb3aee017be00.jpeg" alt="头像"><!--1625--><!--1626--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">什么是人工智能(AI)?</div>
+                <!--1628-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">每日推送</div>
+                <!--1628--><!--1627-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1630--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/bfff606f08a884357ee63da362a43841.jpeg" alt="头像"><!--1631--><!--1632--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能的前世今生:你真的了解AI的发展史吗?</div>
+                <!--1634-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">探索宇宙科普录</div>
+                <!--1634--><!--1633-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1636--><img class="cos-avatar-img" src="https://search-operate.cdn.bcebos.com/eed47ea83d25f3fe324b551991c7ec17.jpeg" alt="头像"><!--1637--><!--1638--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">电影《超验骇客》预告 人工智能诡异未来</div>
+                <!--1640-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">央视网</div>
+                <!--1640--><!--1639-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1642--><img class="cos-avatar-img" src="http://t9.baidu.com/it/u=1077958304,867024647&amp;fm=217&amp;app=126&amp;f=JPEG?w=591&amp;h=366&amp;s=98B87F955E8204C044B1A4CC030030A3" alt="头像"><!--1643--><!--1644--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">AIGC带给影视业哪些巨大变革 </div>
+                <!--1646-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">中国记协网</div>
+                <!--1646--><!--1645-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1648--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/48adf369aaff29ff48e31baa11be9f8f.jpeg" alt="头像"><!--1649--><!--1650--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">什么叫ai人工智能</div>
+                <!--1652-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">科技星球</div>
+                <!--1652--><!--1651-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1654--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/ae41e0b5a470ed2ff5ccfcbce94200e3.jpeg" alt="头像"><!--1655--><!--1656--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">什么是AI?什么是人工智能?一次讲明白!</div>
+                <!--1658-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">群众财报</div>
+                <!--1658--><!--1657-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1660--><img class="cos-avatar-img" src="https://pic.rmb.bdstatic.com/bjh/user/4719ab2069eef9e94bf01de4cc9beb25.jpeg" alt="头像"><!--1661--><!--1662--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">人工智能的五大类别,科技,人工智能,好看视频</div>
+                <!--1664-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">知了爱学</div>
+                <!--1664--><!--1663-->
+            </div>
+        </div><div class="reference-item_1ztmo_1 expand_1ztmo_7">
+            <div class="cos-avatar cos-avatar-xs"><!--1666--><img class="cos-avatar-img" src="https://search-operate.cdn.bcebos.com/d6289c25f5be88e38885ced0f53b60ef.jpeg" alt="头像"><!--1667--><!--1668--></div>
+            <div class="title_1ztmo_18">
+                <div class="text_1ztmo_26">[视频]好莱坞影片《超验骇客》上映 人工智能技术再现电影荧幕</div>
+                <!--1670-->
+                    <div class="delimiter_1ztmo_29">-</div>
+                    <div class="source_1ztmo_32">央视网·新闻</div>
+                <!--1670--><!--1669-->
+            </div>
+        </div><!--1502-->
+    </div>

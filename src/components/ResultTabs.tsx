@@ -148,6 +148,8 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
     const navigate = useNavigate();
     const location = useLocation();
     const solutionGeneratedRef = useRef(false);
+    const [generatingSolution, setGeneratingSolution] = useState(false);
+    const [waitForSearch, setWaitForSearch] = useState(false);
     
     console.log('ResultTabs render:', {
         companyInfo,
@@ -160,27 +162,21 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
     const effectiveCompanyInfo = location.state?.companyInfo || companyInfo;
     const effectiveAiRecommendations = location.state?.recommendations || aiRecommendations;
 
-    // 自动生成平台的逻辑
-    useEffect(() => {
-        const autoGenerateSolution = async () => {
+    // 生成解决方案的防抖函数
+    const generateSolutionDebounced = useRef(
+        (async (companyInfo: CompanySearchResult, recommendations: AIRecommendation[]) => {
             // 防止重复生成
-            if (solutionGeneratedRef.current) {
-                console.log('已经生成过解决方案，不再重复生成');
+            if (solutionGeneratedRef.current || generatingSolution) {
+                console.log('已经生成过解决方案或正在生成中，不再重复生成');
                 return;
             }
-            
-            // 确保有有效数据
-            if (!effectiveCompanyInfo || !effectiveAiRecommendations || effectiveAiRecommendations.length === 0) {
-                console.log('没有足够的数据来自动生成解决方案');
-                return;
-            }
-            
+
             try {
-                console.log('检测到有效的公司数据和推荐方案，自动生成平台方案...');
-                solutionGeneratedRef.current = true;
+                console.log('开始生成解决方案');
+                setGeneratingSolution(true);
                 
                 // 创建新的解决方案ID
-                const companyName = effectiveCompanyInfo.name;
+                const companyName = companyInfo.name;
                 const currentTimestamp = Date.now();
                 const solutionId = `${companyName}_${currentTimestamp}`;
                 console.log('为公司生成的新解决方案ID:', solutionId);
@@ -190,8 +186,8 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
                 
                 // 保存基础数据
                 const solutionData = {
-                    companyInfo: effectiveCompanyInfo,
-                    recommendations: effectiveAiRecommendations,
+                    companyInfo: companyInfo,
+                    recommendations: recommendations,
                     generatedAt: new Date().toISOString()
                 };
                 
@@ -200,8 +196,8 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
                 // 生成解决方案
                 console.log('开始调用AI生成解决方案...');
                 const generatedSolution = await aiSolutionService.generateAISolution(
-                    effectiveCompanyInfo,
-                    effectiveAiRecommendations
+                    companyInfo,
+                    recommendations
                 );
                 
                 if (!generatedSolution) {
@@ -214,22 +210,66 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
                 localStorage.setItem(`generated_solution_${solutionId}`, JSON.stringify(generatedSolution));
                 console.log('保存到localStorage的generatedSolution:', generatedSolution);
                 
+                // 设置标记表示解决方案已生成
+                solutionGeneratedRef.current = true;
+                
+                // 设置等待搜索完成的标记
+                setWaitForSearch(true);
+                
                 // 在新标签页打开静态页面
                 const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
                 console.log('打开静态页面的URL:', staticPageUrl);
                 window.open(staticPageUrl, '_blank');
+                
+                // 模拟等待搜索报告生成完成
+                setTimeout(() => {
+                    console.log('搜索报告生成完成');
+                    setWaitForSearch(false);
+                }, 5000);
             } catch (error) {
-                console.error('自动生成解决方案失败:', error);
+                console.error('生成解决方案失败:', error);
                 // 如果生成失败，重置标记以便于下次重试
                 solutionGeneratedRef.current = false;
+            } finally {
+                setGeneratingSolution(false);
             }
-        };
-        
-        // 当aiRecommendations变化时，自动生成解决方案
-        if (effectiveAiRecommendations && effectiveAiRecommendations.length > 0) {
-            autoGenerateSolution();
+        })
+    ).current;
+
+    // 自动生成平台的逻辑
+    useEffect(() => {
+        // 确保有有效数据
+        if (!effectiveCompanyInfo || !effectiveAiRecommendations || effectiveAiRecommendations.length === 0) {
+            console.log('没有足够的数据来自动生成解决方案');
+            return;
         }
-    }, [effectiveCompanyInfo, effectiveAiRecommendations]);
+        
+        // 检查是否已经有解决方案
+        // 查找当前公司的最近生成的解决方案ID
+        const companyName = effectiveCompanyInfo.name;
+        const companyPrefix = `generated_solution_${companyName}_`;
+        const solutionKeys = Object.keys(localStorage)
+            .filter(key => key.startsWith(companyPrefix))
+            .sort()
+            .reverse(); // 按时间倒序
+        
+        // 已有解决方案，不再生成
+        if (solutionKeys.length > 0) {
+            console.log(`发现公司 ${companyName} 已有解决方案，跳过自动生成`);
+            // 标记为已生成，避免重复生成
+            solutionGeneratedRef.current = true;
+            return;
+        }
+        
+        // 防抖调用生成函数
+        const timer = setTimeout(() => {
+            if (!solutionGeneratedRef.current && !generatingSolution) {
+                generateSolutionDebounced(effectiveCompanyInfo, effectiveAiRecommendations);
+            }
+        }, 500);
+        
+        return () => clearTimeout(timer);
+    }, [effectiveCompanyInfo, effectiveAiRecommendations, generateSolutionDebounced, generatingSolution]);
 
     // 清理旧的解决方案，确保只保留当前公司的最新解决方案
     const cleanupOldSolutions = (companyName: string) => {
@@ -277,6 +317,12 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
     }
 
     const handleOpenSolution = async () => {
+        // 防止重复点击导致多次生成
+        if (generatingSolution || waitForSearch) {
+            console.log('正在生成解决方案或等待搜索报告完成，请稍候...');
+            return;
+        }
+        
         // 如果没有有效的公司信息，不继续处理
         if (!effectiveCompanyInfo || !effectiveCompanyInfo.name) {
             console.error('缺少公司信息，无法打开解决方案');
@@ -316,45 +362,8 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
             return;
         }
         
-        try {
-            // 生成唯一的解决方案ID
-            const currentTimestamp = Date.now();
-            const solutionId = `${companyName}_${currentTimestamp}`;
-            console.log('为公司生成新的解决方案ID:', solutionId);
-            
-            // 将解决方案数据保存到localStorage
-            const solutionData = {
-                companyInfo: effectiveCompanyInfo,
-                recommendations: effectiveAiRecommendations,
-                generatedAt: new Date().toISOString()
-            };
-            
-            localStorage.setItem(`solution_${solutionId}`, JSON.stringify(solutionData));
-            
-            // 生成解决方案
-            console.log('开始调用AI生成解决方案...');
-            const generatedSolution = await aiSolutionService.generateAISolution(
-                effectiveCompanyInfo,
-                effectiveAiRecommendations
-            );
-            
-            if (!generatedSolution) {
-                throw new Error('生成解决方案失败：未获取到生成的解决方案');
-            }
-            
-            console.log('解决方案生成成功:', generatedSolution);
-            
-            // 保存生成的解决方案
-            localStorage.setItem(`generated_solution_${solutionId}`, JSON.stringify(generatedSolution));
-            console.log('保存到localStorage的generatedSolution:', generatedSolution);
-            
-            // 在新标签页打开静态页面
-            const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
-            console.log('打开静态页面的URL:', staticPageUrl);
-            window.open(staticPageUrl, '_blank');
-        } catch (error) {
-            console.error('生成解决方案失败:', error);
-        }
+        // 使用防抖函数生成解决方案
+        generateSolutionDebounced(effectiveCompanyInfo, effectiveAiRecommendations);
     };
 
     // 从 effectiveCompanyInfo 中获取竞品分析数据
@@ -639,22 +648,31 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
                     <MuiGrid item xs={12}>
                         <Card sx={{ bgcolor: '#fff' }}>
                             <CardContent>
-                                <Typography
-                                    variant="h4"
-                                    component="h1"
-                                    sx={{
-                                        mb: 4,
-                                        color: 'primary.main',
-                                        cursor: 'pointer',
-                                        '&:hover': {
-                                            textDecoration: 'underline',
-                                            color: 'primary.dark'
-                                        }
-                                    }}
-                                    onClick={handleOpenSolution}
-                                >
-                                    {effectiveCompanyInfo.name} AI提质增效平台
-                                </Typography>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                                    <Typography
+                                        variant="h4"
+                                        component="h1"
+                                        sx={{
+                                            color: 'primary.main',
+                                            cursor: 'pointer',
+                                            '&:hover': {
+                                                textDecoration: 'underline',
+                                                color: 'primary.dark'
+                                            }
+                                        }}
+                                        onClick={handleOpenSolution}
+                                    >
+                                        {effectiveCompanyInfo.name} AI提质增效平台
+                                    </Typography>
+                                    <Button 
+                                        variant="contained" 
+                                        onClick={handleOpenSolution}
+                                        disabled={generatingSolution || waitForSearch}
+                                        startIcon={(generatingSolution || waitForSearch) ? <CircularProgress size={20} /> : null}
+                                    >
+                                        {generatingSolution ? '生成中...' : waitForSearch ? '搜索报告生成中...' : '查看解决方案'}
+                                    </Button>
+                                </Box>
                                 <MuiGrid container spacing={3}>
                                     <MuiGrid item xs={12} md={4}>
                                         <Card 

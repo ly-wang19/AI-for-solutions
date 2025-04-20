@@ -86,6 +86,24 @@ router.get('/wiki/:name', async (req, res) => {
         }
     }
 });
+// 添加百度百科爬取路由
+router.get('/baike/:name', async (req, res) => {
+    try {
+        console.log(`开始爬取百度百科: ${req.params.name}`);
+        const scraperService = new ScraperService_1.ScraperService();
+        const result = await scraperService.scrapeBaike(req.params.name);
+        res.json({ content: result });
+    }
+    catch (error) {
+        console.error('百度百科爬取失败:', error);
+        if (error instanceof Error) {
+            res.status(500).json({ error: error.message });
+        }
+        else {
+            res.status(500).json({ error: '未知错误' });
+        }
+    }
+});
 // 添加Serper API代理路由
 router.post('/serper', async (req, res) => {
     try {

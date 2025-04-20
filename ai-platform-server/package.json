@@ -49,6 +49,8 @@
     "@types/html-docx-js": "^0.3.4",
     "@types/node": "^20.5.7",
     "@types/pg": "^8.10.9",
+    "@types/testing-library__dom": "^7.0.2",
+    "@types/testing-library__react": "^10.0.1",
     "@types/uuid": "^10.0.0",
     "chromedriver": "^135.0.0",
     "nodemon": "^3.0.1",
