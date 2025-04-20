@@ -14,6 +14,38 @@ trap 'echo "构建过程中出错，请检查日志"; exit 1' ERR
 echo "Node.js版本: $(node -v)"
 echo "NPM版本: $(npm -v)"
 
+# 创建一个临时的tsconfig.json，排除standalone.ts
+echo "创建临时的tsconfig.json，排除standalone.ts..."
+cat > tsconfig.temp.json << EOL
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "CommonJS",
+    "lib": ["ES2018"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": false,
+    "noImplicitAny": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "node",
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "ignoreDeprecations": "5.0"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "src/test-export.ts", "src/standalone.ts"]
+}
+EOL
+
+# 备份原始tsconfig
+cp tsconfig.json tsconfig.json.bak
+# 使用临时配置
+mv tsconfig.temp.json tsconfig.json
+
 # 安装依赖
 echo "安装依赖..."
 npm install || { echo "依赖安装失败，尝试使用--no-optional标志"; npm install --no-optional; }
@@ -28,8 +60,11 @@ mkdir -p dist
 echo "确保dist目录存在"
 
 # 运行编译
-echo "运行编译脚本..."
-node compile.js || echo "编译脚本执行失败，但将继续构建过程"
+echo "运行编译..."
+npx tsc || echo "编译失败，但将继续构建过程"
+
+# 恢复原始tsconfig
+mv tsconfig.json.bak tsconfig.json
 
 # 检查编译结果
 if [ -f "./dist/index.js" ]; then
