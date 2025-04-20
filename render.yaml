@@ -4,8 +4,8 @@ services:
     name: ai-platform-api-wwfq
     env: node
     repo: https://github.com/ly-wang19/AI-for-solutions.git
-    buildCommand: cd ai-platform-server && npm install && npm install --save-dev @types/express @types/cors && tsc --skipLibCheck
-    startCommand: cd ai-platform-server && node server.js
+    buildCommand: cd ai-platform-server && chmod +x build.sh && ./build.sh
+    startCommand: cd ai-platform-server && node dist/index.js
     envVars:
       - key: NODE_ENV
         value: production
