@@ -216,9 +216,15 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
                 // 设置等待搜索完成的标记
                 setWaitForSearch(true);
                 
+                // 确保localStorage写入完成
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
                 // 在新标签页打开静态页面
                 const staticPageUrl = `/static/${encodeURIComponent(solutionId)}`;
                 console.log('打开静态页面的URL:', staticPageUrl);
+                
+                // 使用window.location而不是window.open，确保数据正确传递
+                // 或者直接在当前页面打开，而不是新标签页
                 window.open(staticPageUrl, '_blank');
                 
                 // 模拟等待搜索报告生成完成
@@ -349,6 +355,9 @@ const ResultTabs: React.FC<Props> = ({ companyInfo, aiRecommendations, chartData
             // 验证解决方案数据是否存在
             const solutionData = localStorage.getItem(latestSolutionKey);
             if (solutionData) {
+                // 确保localStorage数据已写入
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
                 const staticPageUrl = `/static/${encodeURIComponent(existingSolutionId)}`;
                 console.log('打开静态页面的URL:', staticPageUrl);
                 window.open(staticPageUrl, '_blank');

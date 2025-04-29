@@ -34,21 +34,48 @@ app.post('/api/test-mitata', async (req, res) => {
         const { query } = req.body;
         
         console.log(`测试秘塔搜索引擎，查询: "${query}"`);
+        console.log(`请求时间: ${new Date().toISOString()}`);
+        console.log(`请求IP: ${req.ip}`);
+        console.log(`请求UA: ${req.get('user-agent')}`);
         
         if (!query) {
             return res.status(400).json({ error: '请提供搜索查询' });
         }
         
+        // 警告信息
+        console.log('警告：秘塔最新版本需要微信登录，可能无法正常使用');
+        
         // 创建新的AISearchService实例，避免并发问题
         const testService = new AISearchService();
-        const result = await testService.searchMitata(query);
+        console.log('开始执行秘塔搜索...');
         
-        return res.status(200).json({
-            engine: '秘塔',
-            query,
-            result,
-            timestamp: new Date().toISOString()
-        });
+        try {
+            const result = await testService.searchMitata(query);
+            console.log('秘塔搜索完成，状态:', result.status);
+            
+            return res.status(200).json({
+                engine: '秘塔',
+                query,
+                result,
+                timestamp: new Date().toISOString()
+            });
+        } catch (searchError: unknown) {
+            console.error('秘塔搜索执行失败:', searchError);
+            
+            // 判断是否是登录相关的错误
+            const isLoginError = searchError instanceof Error && searchError.message && 
+                (searchError.message.includes('登录') || 
+                 searchError.message.includes('微信') || 
+                 searchError.message.includes('扫码'));
+            
+            return res.status(500).json({ 
+                error: isLoginError ? '秘塔搜索需要微信登录' : '引擎测试失败',
+                message: searchError instanceof Error ? searchError.message : '未知错误',
+                loginRequired: isLoginError,
+                timestamp: new Date().toISOString(),
+                suggestion: isLoginError ? '请考虑使用DeepSeek搜索引擎替代' : undefined
+            });
+        }
     } catch (error) {
         console.error(`测试秘塔引擎失败:`, error);
         return res.status(500).json({ 
@@ -163,8 +190,8 @@ app.listen(PORT, () => {
     console.log(`独立AI搜索服务器运行在 http://localhost:${PORT}`);
     console.log('可用的API端点:');
     console.log(`- GET  /                  - 健康检查`);
-    // console.log(`- POST /api/test-mitata    - 测试秘塔搜索`);
+    console.log(`- POST /api/test-mitata    - 测试秘塔搜索`);
     console.log(`- POST /api/test-deepseek  - 测试DeepSeek搜索`);
-    // console.log(`- POST /api/test-quark     - 测试夸克AI搜索`);
-    // console.log(`- POST /api/ai-search      - 所有引擎搜索`);
+    console.log(`- POST /api/test-quark     - 测试夸克AI搜索`);
+    console.log(`- POST /api/ai-search      - 所有引擎搜索`);
 }); 

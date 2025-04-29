@@ -1,0 +1,5 @@
+2025/04/24-12:09:13.716 366f88 Creating DB /Users/wly/Documents/AI for solutions/ai-platform-server/chrome-user-data/chrome-data-1745467752296-1905/Default/Local Storage/leveldb since it was missing.
+2025/04/24-12:09:13.723 366f88 Reusing MANIFEST /Users/wly/Documents/AI for solutions/ai-platform-server/chrome-user-data/chrome-data-1745467752296-1905/Default/Local Storage/leveldb/MANIFEST-000001
+2025/04/24-12:09:21.349 366f88 Level-0 table #5: started
+2025/04/24-12:09:21.359 366f88 Level-0 table #5: 169311 bytes OK
+2025/04/24-12:09:21.371 366f88 Delete type=0 #3

@@ -32,6 +32,13 @@ const StyledCard = styled(Card)(({ theme }) => ({
   },
 }));
 
+// 全局样式
+const globalTextStyle = {
+  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  WebkitFontSmoothing: 'antialiased',
+  MozOsxFontSmoothing: 'grayscale',
+};
+
 const CaseStudyCard: React.FC<Props> = ({ caseStudy }) => {
   return (
     <StyledCard>
@@ -42,8 +49,10 @@ const CaseStudyCard: React.FC<Props> = ({ caseStudy }) => {
             component="h3"
             gutterBottom 
             sx={{ 
+              ...globalTextStyle,
               fontWeight: 600,
-              color: 'text.primary'
+              color: 'text.primary',
+              fontSize: '1.25rem !important' // 固定字体大小
             }}
           >
             {caseStudy.company}
@@ -54,12 +63,24 @@ const CaseStudyCard: React.FC<Props> = ({ caseStudy }) => {
               label={caseStudy.industry}
               color="primary"
               size="small"
-              sx={{ mr: 1 }}
+              sx={{ 
+                mr: 1,
+                '& .MuiChip-label': {
+                  fontSize: '0.75rem !important',
+                  fontWeight: 500
+                }
+              }}
             />
             <Chip 
               label={caseStudy.solution}
               color="secondary"
               size="small"
+              sx={{ 
+                '& .MuiChip-label': {
+                  fontSize: '0.75rem !important',
+                  fontWeight: 500
+                }
+              }}
             />
           </Box>
 
@@ -67,8 +88,10 @@ const CaseStudyCard: React.FC<Props> = ({ caseStudy }) => {
             variant="body1" 
             color="text.secondary"
             sx={{ 
+              ...globalTextStyle,
               mt: 2,
-              fontWeight: 500
+              fontWeight: 500,
+              fontSize: '0.875rem !important' // 固定字体大小
             }}
           >
             成效：
@@ -76,7 +99,11 @@ const CaseStudyCard: React.FC<Props> = ({ caseStudy }) => {
           <Typography 
             variant="body1" 
             color="success.main"
-            sx={{ fontWeight: 500 }}
+            sx={{ 
+              ...globalTextStyle,
+              fontWeight: 500,
+              fontSize: '0.875rem !important' // 固定字体大小
+            }}
           >
             {caseStudy.results}
           </Typography>

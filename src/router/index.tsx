@@ -6,6 +6,7 @@ import DataProcessingSolution from '../pages/static/DataProcessingSolution';
 import ProcessOptimizationSolution from '../pages/static/ProcessOptimizationSolution';
 import ReportGeneratorPage from '../pages/report-generator';
 import HomePage from '../pages/home-page';
+import Company360 from '../components/company360';
 
 export const router = createBrowserRouter([
   {
@@ -35,5 +36,9 @@ export const router = createBrowserRouter([
   {
     path: '/static/:solutionId',
     element: <StaticPage />,
+  },
+  {
+    path: '/company360',
+    element: <Company360 />,
   },
 ]); 

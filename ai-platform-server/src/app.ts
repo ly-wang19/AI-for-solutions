@@ -57,7 +57,6 @@ app.get('/health', (req, res) => {
 // 配置路由
 app.use('/api/companies', companyRouter);
 app.use('/api/recommendations', recommendationRouter);
-app.use('/api/companies', recommendationRouter);
 app.use('/api/export', exportRouter);
 app.use('/api', aiSearchRoutes);
 app.use('/api/scrape', scraperRoutes);

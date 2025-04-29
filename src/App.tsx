@@ -10,6 +10,9 @@ import StaticPage from './components/StaticPage';
 import ReportGenerator from './components/ReportGenerator';
 import AISearchComparator from './components/AISearchComparator';
 import AIPersonSearch from './components/AIPersonSearch';
+import CompanyAnalyzer from './components/CompanyWebsiteAnalyzer';
+import Company360Analyzer from './components/Company360Analyzer';
+import Company360 from './components/company360';
 
 const App = () => {
   console.log('App组件开始渲染');
@@ -29,6 +32,9 @@ const App = () => {
             <Route path="/static/:solutionId" element={<StaticPage />} />
             <Route path="/report-generator" element={<ReportGenerator />} />
             <Route path="/ai-person-search" element={<AIPersonSearch />} />
+            <Route path="/company-analyzer" element={<CompanyAnalyzer />} />
+            <Route path="/company-360-analyzer" element={<Company360Analyzer />} />
+            <Route path="/company360" element={<Company360 />} />
           </Routes>
         </Router>
       </ThemeProvider>

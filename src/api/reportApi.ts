@@ -1,6 +1,7 @@
 import { reportService, ReportHistory } from '../services/reportService';
 import axios from 'axios';
 
+import { reportTypes, reportTemplates, generateIndustryPrompt} from '../types/reportTypes';
 // 环境变量
 const DEEPSEEK_API_URL = import.meta.env.VITE_DEEPSEEK_API_URL || 'https://api.deepseek.com/v1/chat/completions';
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || '';
@@ -9,7 +10,7 @@ const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY || '';
 export interface GenerateReportRequest {
   industry: string;
   reportId: number;
-  prompt: string;
+  prompt?: string;
   searchKeywords?: string[];
 }
 
@@ -59,7 +60,7 @@ class ReportApi {
     if (this.initialized) return;
     
     try {
-      await reportService.initializeTemplates();
+      // 不再调用已被注释掉的 initializeTemplates 方法
       this.initialized = true;
       console.log('Report API initialized successfully');
     } catch (error) {
@@ -71,7 +72,16 @@ class ReportApi {
   public async generateReport(request: GenerateReportRequest): Promise<GenerateReportResponse> {
     try {
       const { industry, reportId } = request;
-      const content = await reportService.generateReport(industry, reportId);
+      
+      // 生成行业特定的提示词基础模板
+      const basePromptTemplate = generateIndustryPrompt(industry, reportId);
+      
+      // 使用DeepSeek增强提示词模板
+      const enhancedPrompt = await this.enhancePromptWithDeepSeek(industry, reportId, basePromptTemplate);
+      
+      // 使用增强后的提示词生成报告
+      const content = await reportService.generateReport(industry, reportId, enhancedPrompt);
+      
       return {
         content,
         status: 'success',
@@ -86,6 +96,47 @@ class ReportApi {
     }
   }
 
+  // 使用DeepSeek增强提示词模板
+  private async enhancePromptWithDeepSeek(industry: string, reportId: number, basePrompt: string): Promise<string> {
+    try {
+      console.log(reportTypes[reportId-1].role)
+      // 发送请求给DeepSeek来增强提示词
+      const response = await axios.post(
+        DEEPSEEK_API_URL,
+        {
+          model: 'deepseek-reasoner',
+          messages: [
+            {
+              role: 'system',
+              content: `你是${reportTypes[reportId-1].role}，专长于根据${industry}行业特点设计最适合该${industry}行业的报告框架和分析维度。请基于用户提供的基础框架，增强和定制化行业报告提示词。`,
+            },
+            {
+              role: 'user',
+              content: `我需要为${industry}行业生成一份高质量的${reportTypes[reportId-1].title}报告提示词。我已经有一个基础框架，请帮我增强并使其更加专业化，针对${industry}行业的特点进行定制：\n\n${basePrompt}, 要符合现实口吻，接地气又显得很专业！`,
+            },
+          ],
+          max_tokens: 3000,
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
+          },
+        }
+      );
+
+      // 从响应中提取增强后的提示词
+      const enhancedPrompt = response.data.choices[0].message.content;
+      console.log('DeepSeek增强后的提示词:', enhancedPrompt.substring(0, 200) + '...');
+      return enhancedPrompt;
+    } catch (error) {
+      console.error('增强提示词时出错:', error);
+      // 出错时返回原始提示词
+      return basePrompt;
+    }
+  }
+
+
   // 批量生成报告
   public async generateReports(params: ReportGenerateParams): Promise<ApiResponse<{ contents: { [key: number]: string } }>> {
     try {
@@ -93,11 +144,23 @@ class ReportApi {
         await this.init();
       }
 
-      const results: { [key: number]: string } = {};
+      // 为每个报告类型生成自定义提示词
+      const customPrompts: { [key: number]: string } = {};
+      
+      // 逐个生成每种报告类型的增强提示词
       for (const reportId of params.reportIds) {
-        const content = await reportService.generateReport(params.industry, reportId);
-        results[reportId] = content;
+        // 生成行业特定的提示词
+        const basePrompt = generateIndustryPrompt(params.industry, reportId);
+        // 使用DeepSeek增强提示词
+        const enhancedPrompt = await this.enhancePromptWithDeepSeek(params.industry, reportId, basePrompt);
+        
+        // 保存增强后的提示词
+        customPrompts[reportId] = enhancedPrompt;
       }
+      
+      // 
+      
+      const results = await reportService.generateReports(params.industry, params.reportIds, customPrompts);
 
       return {
         status: 'success',

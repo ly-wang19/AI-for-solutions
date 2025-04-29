@@ -56,11 +56,17 @@ app.get('/health', (req, res) => {
 // 配置路由
 app.use('/api/companies', company_1.default);
 app.use('/api/recommendations', recommendation_1.recommendationRouter);
-app.use('/api/companies', recommendation_1.recommendationRouter);
 app.use('/api/export', export_1.exportRouter);
 app.use('/api', aiSearchRoutes_1.default);
 app.use('/api/scrape', scraperRoutes_1.default);
 console.log('所有路由已配置完成');
 // 为了兼容性，导出app
 exports.default = app;
+// 如果这个文件被直接运行（而不是被导入），则启动服务器
+if (require.main === module) {
+    const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(`服务器直接从app.js启动，运行在端口 ${PORT}`);
+    });
+}
 //# sourceMappingURL=app.js.map

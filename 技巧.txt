@@ -1753,3 +1753,20 @@ curl -s https://ai-platform-api-wwfq.onrender.com/api/companies
             </div>
         </div><!--1502-->
     </div>
+
+
+
+git add 
+
+git commit -m "修复爬虫接口问题"
+
+git push
+
+
+
+报告生成：
+每一份报告，针对性的给角色，让自由点发挥，不要限制太死！
+
+
+
+

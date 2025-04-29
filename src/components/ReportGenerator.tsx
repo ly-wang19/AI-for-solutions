@@ -40,6 +40,7 @@ import {
   ListItem,
   ListItemText,
   InputAdornment,
+  Link,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import Navigation from './Navigation';
@@ -280,7 +281,15 @@ const ReportGenerator: React.FC = () => {
       .replace(/┤/g, '+')
       .replace(/┬/g, '+')
       .replace(/┴/g, '+')
-      .replace(/┼/g, '+');
+      .replace(/┼/g, '+')
+      // 处理可能导致显示问题的其他特殊字符
+      .replace(/```mermaid\s*\n/g, '\n```mermaid\n') // 确保mermaid代码块前有换行
+      .replace(/\*\*/g, '**') // 确保加粗语法正确渲染
+      .replace(/\*([^*]+)\*/g, '*$1*') // 确保斜体语法正确渲染
+      .replace(/\_\_/g, '__') // 确保下划线语法正确渲染
+      .replace(/\[(.*?)\]\((.*?)\)/g, '[$1]($2)') // 确保链接语法正确渲染
+      .replace(/^\s*[-+*]\s+/gm, '- ') // 统一列表标记格式
+      .replace(/^\s*(\d+)\.\s+/gm, '$1. '); // 统一有序列表格式
     
     return processedContent;
   };
@@ -374,7 +383,6 @@ const ReportGenerator: React.FC = () => {
   const handlePreviewClick = (reportId: number) => {
     const template = reportTemplates[reportId];
     // 应用相同的处理函数到预览内容
-    // setPreviewContent(processMarkdownContent(template.description.replace(/{行业}/g, industry || '行业')));
     setPreviewContent(processMarkdownContent(template.replace(/{行业}/g, industry || '行业')));
     setPreviewOpen(true);
   };
@@ -638,12 +646,12 @@ const ReportGenerator: React.FC = () => {
   const renderMarkdown = (content: string, reportId?: number) => {
     // 生成唯一的渲染key，根据内容的哈希值和reportId，防止不必要的重复渲染
     const contentKey = reportId ? `${reportId}-${content?.length || 0}` : (content?.length || 0).toString();
-    const theme = useTheme();
     
     return (
       <ReactMarkdown 
         key={`markdown-${contentKey}`}
         remarkPlugins={[remarkGfm]}
+        skipHtml={false}
         components={{
           code({ className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || '');
@@ -670,11 +678,26 @@ const ReportGenerator: React.FC = () => {
             }
             
             return !match ? (
-              <code className={className} {...props}>
+              <code 
+                className={className} 
+                style={{
+                  backgroundColor: theme.palette.grey[100], 
+                  padding: '0.2rem 0.4rem',
+                  borderRadius: '3px',
+                  fontFamily: 'monospace',
+                }}
+                {...props}
+              >
                 {children}
               </code>
             ) : (
-              <pre className={className}>
+              <pre style={{
+                backgroundColor: theme.palette.grey[100],
+                padding: '1rem',
+                borderRadius: '4px',
+                overflowX: 'auto',
+                marginBottom: '1rem'
+              }}>
                 <code {...props}>{children}</code>
               </pre>
             );
@@ -750,6 +773,73 @@ const ReportGenerator: React.FC = () => {
                   </Typography>
                 )}
                 
+                {/* 添加特定行业数据网站的展示 */}
+                {industrySearchResults.industrySpecificData && industrySearchResults.industrySpecificData.length > 0 && (
+                  <>
+                    <Typography variant="subtitle1" sx={{ mt: 3, mb: 1, fontWeight: 'bold', color: 'primary.main' }}>
+                      专业数据来源
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      {industrySearchResults.industrySpecificData.map((source: any, sourceIndex: number) => (
+                        <Paper key={sourceIndex} sx={{ p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                            <Typography variant="subtitle1" fontWeight="medium">
+                              {source.source} 
+                              <Chip 
+                                size="small" 
+                                label={source.type === 'official' ? '官方数据' : 
+                                       source.type === 'research' ? '研究报告' : 
+                                       source.type === 'medical' ? '医疗专业' : 
+                                       source.type === 'finance' ? '金融数据' : 
+                                       source.type === 'tech' ? '科技资讯' : 
+                                       source.type === 'medical-tech' ? '医疗科技' : 
+                                       source.type === 'ai-agent' ? '智能体专业' :
+                                       source.type === 'robotics' ? '机器人专业' :
+                                       source.type === 'semiconductor' ? '半导体专业' :
+                                       source.type === 'wechat' ? '微信公众号' :
+                                       source.type === 'ai-search' ? 'AI智能搜索' :
+                                       '行业数据'}
+                                color={source.type === 'official' ? 'primary' : 'default'}
+                                sx={{ ml: 1, fontSize: '0.7rem' }}
+                              />
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {source.results.length}条相关结果
+                            </Typography>
+                          </Box>
+                          
+                          <List dense sx={{ bgcolor: 'background.default', borderRadius: 1 }}>
+                            {source.results.map((item: any, itemIndex: number) => (
+                              <ListItem key={itemIndex} divider={itemIndex < source.results.length - 1}>
+                                <ListItemText
+                                  primary={
+                                    <Link href={item.link} target="_blank" rel="noopener noreferrer" 
+                                          sx={{ color: 'text.primary', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+                                      {item.title}
+                                    </Link>
+                                  }
+                                  secondary={
+                                    <>
+                                      <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
+                                        {item.summary?.length > 120 ? item.summary.substring(0, 120) + '...' : item.summary}
+                                      </Typography>
+                                      {item.date && (
+                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                                          {item.date}
+                                        </Typography>
+                                      )}
+                                    </>
+                                  }
+                                />
+                              </ListItem>
+                            ))}
+                          </List>
+                        </Paper>
+                      ))}
+                    </Box>
+                  </>
+                )}
+                
                 {industrySearchResults.relatedQuestions && industrySearchResults.relatedQuestions.length > 0 && (
                   <>
                     <Typography variant="subtitle1" sx={{ mt: 2 }}>
@@ -798,9 +888,9 @@ const ReportGenerator: React.FC = () => {
                         <PreviewIcon />
                       </IconButton>
                     </Box>
-                    <Typography variant="body2" color="text.secondary">
+                    {/* <Typography variant="body2" color="text.secondary">
                       {report.description}
-                    </Typography>
+                    </Typography> */}
                   </CardContent>
                 </StyledCard>
               </Grid>
@@ -1066,7 +1156,7 @@ const ReportGenerator: React.FC = () => {
                 gutterBottom
                 sx={{ fontWeight: 600, color: theme.palette.text.primary }}
               >
-                企业级智能报告生成系统
+                行业报告生成系统
               </Typography>
               <Typography 
                 variant="subtitle1"
@@ -1203,39 +1293,6 @@ const ReportGenerator: React.FC = () => {
         </Container>
       </Box>
       
-      {/* 模板预览对话框 */}
-      <Dialog
-        open={previewOpen}
-        onClose={handlePreviewClose}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>
-          提示词模板预览
-          <IconButton
-            aria-label="close"
-            onClick={handlePreviewClose}
-            sx={{
-              position: 'absolute',
-              right: 8,
-              top: 8,
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent dividers>
-          <MarkdownContainer>
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {previewContent}
-            </ReactMarkdown>
-          </MarkdownContainer>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handlePreviewClose}>关闭</Button>
-        </DialogActions>
-      </Dialog>
-      
       {/* 通知提示 */}
       <Snackbar open={alertOpen} autoHideDuration={6000} onClose={handleAlertClose}>
         <Alert onClose={handleAlertClose} severity={alertSeverity} sx={{ width: '100%' }}>
@@ -1286,6 +1343,37 @@ const ReportGenerator: React.FC = () => {
           )}
         </Box>
       )}
+
+      {/* 修改预览对话框内容，使用renderMarkdown而不是直接显示 */}
+      <Dialog 
+        open={previewOpen} 
+        onClose={handlePreviewClose}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>
+          报告模板预览
+          <IconButton
+            aria-label="close"
+            onClick={handlePreviewClose}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          <MarkdownContainer>
+            {renderMarkdown(previewContent)}
+          </MarkdownContainer>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handlePreviewClose}>关闭</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

@@ -2,11 +2,11 @@ import { AppBar, Toolbar, Typography, Button, Container, useTheme, IconButton, D
 import { styled } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router-dom';
 import MenuIcon from '@mui/icons-material/Menu';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-  boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
   borderBottom: `1px solid ${theme.palette.primary.dark}`,
   position: 'fixed',
   top: 0,
@@ -15,19 +15,20 @@ const StyledAppBar = styled(AppBar)(({ theme }) => ({
   zIndex: theme.zIndex.appBar,
   height: '64px',
   backdropFilter: 'blur(8px)',
-  backgroundColor: 'rgba(37, 99, 235, 0.95)', // primary.main with opacity
+  backgroundColor: 'rgba(25, 70, 186, 0.98)', // 更深的蓝色，降低透明度
 }));
 
 const NavButton = styled(Button)(({ theme }) => ({
-  color: 'rgba(255, 255, 255, 0.9)',
+  color: '#FFFFFF', // 完全不透明的白色
   margin: theme.spacing(1),
   borderRadius: theme.shape.borderRadius,
-  fontSize: '0.9375rem',
-  fontWeight: 500,
-  letterSpacing: '0.01em',
+  fontSize: '0.9375rem !important', // 使用!important确保字体大小固定
+  fontWeight: '600 !important', // 增加字体粗细并强制固定
+  letterSpacing: '0.02em', // 增加字间距
   transition: 'all 0.2s ease',
+  textShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', // 添加文字阴影
   '&:hover': {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     color: '#ffffff',
     transform: 'translateY(-1px)',
   },
@@ -36,7 +37,9 @@ const NavButton = styled(Button)(({ theme }) => ({
 const StyledLink = styled(RouterLink)({
   textDecoration: 'none',
   color: 'inherit',
-  fontWeight: 500,
+  fontWeight: '600 !important', // 增加字体粗细并强制固定
+  textShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', // 添加文字阴影
+  fontSize: 'inherit !important', // 继承父元素字体大小并强制固定
 });
 
 const DrawerLink = styled(RouterLink)({
@@ -45,12 +48,20 @@ const DrawerLink = styled(RouterLink)({
   width: '100%',
   display: 'block',
   padding: '12px 16px',
+  fontWeight: '600 !important', // 增加字体粗细并强制固定
+  fontSize: '1rem !important', // 固定字体大小
 });
 
 const Navigation = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // 确保组件完全挂载后再渲染，避免初始化渲染时的字体闪烁
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const toggleDrawer = (open: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
     if (
@@ -64,10 +75,12 @@ const Navigation = () => {
 
   const navigationItems = [
     { text: '首页', path: '/' },
-    { text: 'AI搜客户', path: '/ai-person-search' },
-    { text: 'AI搜行业引擎', path: '/report-generator' },
-    { text: 'AI搜引擎对比', path: '/ai-search-comparator' },
-    { text: 'AI解决方案', path: '/solutions' },
+    { text: '创始人搜索', path: '/ai-person-search' },
+    { text: '企业搜索', path: '/company-analyzer' },
+    { text: '企业360°', path: '/company-360-analyzer' },
+    { text: '行业报告', path: '/report-generator' },
+    { text: '方案推荐', path: '/solutions' },
+//    { text: '产品对比', path: '/ai-search-comparator' },
     { text: '联系我们', path: '/contact' },
   ];
 
@@ -86,12 +99,30 @@ const Navigation = () => {
           }}
         >
           <DrawerLink to={item.path}>
-            <ListItemText primary={item.text} />
+            <ListItemText 
+              primary={item.text} 
+              primaryTypographyProps={{
+                fontWeight: 600,
+                fontSize: '1rem',
+                style: { fontSize: '1rem !important', fontWeight: '600 !important' } // 使用内联样式确保样式优先级
+              }}
+            />
           </DrawerLink>
         </ListItem>
       ))}
     </List>
   );
+
+  // 如果组件尚未挂载，返回null或者返回一个占位符，避免初始渲染导致的闪烁
+  if (!mounted) {
+    return (
+      <StyledAppBar elevation={0}>
+        <Container maxWidth={false} sx={{ px: { xs: 2, sm: 4 } }}>
+          <Toolbar disableGutters sx={{ minHeight: '64px !important' }} />
+        </Container>
+      </StyledAppBar>
+    );
+  }
 
   return (
     <StyledAppBar elevation={0}>
@@ -99,7 +130,7 @@ const Navigation = () => {
         <Toolbar 
           disableGutters 
           sx={{ 
-            minHeight: '0 !important',
+            minHeight: '64px !important',
             p: '0 !important'
           }}
         >
@@ -107,14 +138,16 @@ const Navigation = () => {
             variant="h6"
             sx={{
               flexGrow: 1,
-              fontWeight: 600,
-              color: theme.palette.primary.contrastText,
-              fontSize: '1.125rem',
+              fontWeight: '700 !important', // 增加字体粗细并强制固定
+              color: '#FFFFFF', // 纯白色
+              fontSize: '1.125rem !important', // 固定字体大小
               letterSpacing: '-0.01em',
+              textShadow: '0px 1px 2px rgba(0, 0, 0, 0.25)', // 添加文字阴影
+              lineHeight: '1.5 !important', // 固定行高
             }}
           >
             <StyledLink to="/">
-              企业级AI解决方案
+            多智引擎（MultiAgent Engine）
             </StyledLink>
           </Typography>
 
@@ -139,7 +172,7 @@ const Navigation = () => {
           ) : (
             <>
               {navigationItems.map((item) => (
-                <NavButton key={item.text}>
+                <NavButton key={item.text} disableRipple>
                   <StyledLink to={item.path}>{item.text}</StyledLink>
                 </NavButton>
               ))}
