@@ -206,7 +206,6 @@ router.post('/serper', async (req, res) => {
 });
 // 公司网站识别路由
 router.post('/company/website', async (req, res) => {
-    var _a, _b;
     try {
         const { companyName } = req.body;
         if (!companyName) {
@@ -231,11 +230,10 @@ router.post('/company/website', async (req, res) => {
         });
         // 提取第一个有效结果的链接作为官网
         let websiteUrl = '';
-        if (((_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.organic) === null || _b === void 0 ? void 0 : _b.length) > 0) {
+        if (response.data?.organic?.length > 0) {
             // 过滤掉百科、知乎等非官网链接
             const filteredResults = response.data.organic.filter((result) => {
-                var _a;
-                const link = ((_a = result.link) === null || _a === void 0 ? void 0 : _a.toLowerCase()) || '';
+                const link = result.link?.toLowerCase() || '';
                 return !link.includes('baike.baidu.com') &&
                     !link.includes('wikipedia.org') &&
                     !link.includes('zhihu.com') &&
@@ -284,11 +282,11 @@ router.post('/website', async (req, res) => {
         // 爬取网站 - 修改：添加默认SPA处理支持
         const enhancedConfig = {
             ...config,
-            usePuppeteer: (config === null || config === void 0 ? void 0 : config.usePuppeteer) !== false, // 默认启用Puppeteer
-            puppeteerTimeout: (config === null || config === void 0 ? void 0 : config.puppeteerTimeout) || 30000, // 设置足够的超时时间
-            maxPages: (config === null || config === void 0 ? void 0 : config.maxPages) || 200, // 默认提高页面限制
-            maxDepth: (config === null || config === void 0 ? void 0 : config.maxDepth) || 3, // 保持合理的深度
-            concurrentRequests: (config === null || config === void 0 ? void 0 : config.concurrentRequests) || 3 // 控制并发请求数
+            usePuppeteer: config?.usePuppeteer !== false, // 默认启用Puppeteer
+            puppeteerTimeout: config?.puppeteerTimeout || 30000, // 设置足够的超时时间
+            maxPages: config?.maxPages || 200, // 默认提高页面限制
+            maxDepth: config?.maxDepth || 3, // 保持合理的深度
+            concurrentRequests: config?.concurrentRequests || 3 // 控制并发请求数
         };
         const startTime = Date.now();
         const results = await enqueueCrawlerTask(url, companyName, enhancedConfig);
@@ -341,12 +339,12 @@ router.post('/website/direct', async (req, res) => {
         const enhancedConfig = {
             ...config,
             usePuppeteer: true, // 强制启用Puppeteer
-            puppeteerTimeout: (config === null || config === void 0 ? void 0 : config.puppeteerTimeout) || 30000, // 增加超时时间
+            puppeteerTimeout: config?.puppeteerTimeout || 30000, // 增加超时时间
             maxRetries: 3, // 添加重试次数
-            concurrentRequests: (config === null || config === void 0 ? void 0 : config.concurrentRequests) || 3,
-            maxPages: (config === null || config === void 0 ? void 0 : config.maxPages) || 200, // 默认提高页面限制
-            maxDepth: (config === null || config === void 0 ? void 0 : config.maxDepth) || 3, // 保持合理的深度
-            requestDelay: (config === null || config === void 0 ? void 0 : config.requestDelay) || 500 // 更合理的请求间隔
+            concurrentRequests: config?.concurrentRequests || 3,
+            maxPages: config?.maxPages || 200, // 默认提高页面限制
+            maxDepth: config?.maxDepth || 3, // 保持合理的深度
+            requestDelay: config?.requestDelay || 500 // 更合理的请求间隔
         };
         // 爬取网站
         const startTime = Date.now();
@@ -401,13 +399,13 @@ router.post('/website/backup', async (req, res) => {
         const ultimateConfig = {
             ...config,
             usePuppeteer: forceUsePuppeteer === false ? false : true, // 默认启用Puppeteer
-            puppeteerTimeout: (config === null || config === void 0 ? void 0 : config.puppeteerTimeout) || 45000, // 更长的超时
+            puppeteerTimeout: config?.puppeteerTimeout || 45000, // 更长的超时
             maxRetries: 5, // 更多重试
             concurrentRequests: 2, // 降低并发数
-            requestDelay: (config === null || config === void 0 ? void 0 : config.requestDelay) || 800, // 增加延迟
+            requestDelay: config?.requestDelay || 800, // 增加延迟
             respectRobotsTxt: false, // 忽略robots.txt
-            maxPages: (config === null || config === void 0 ? void 0 : config.maxPages) || 300, // 最大页面数量
-            maxDepth: (config === null || config === void 0 ? void 0 : config.maxDepth) || 4, // 更深的爬取深度
+            maxPages: config?.maxPages || 300, // 最大页面数量
+            maxDepth: config?.maxDepth || 4, // 更深的爬取深度
             // 添加这些配置，确保爬取所有SPA路由
             ensureCrawlAllSpaRoutes: true, // 标记确保爬取所有SPA路由
             skipDuplicateSpaRoutes: false // 不跳过重复的SPA路由
@@ -504,7 +502,6 @@ router.get('/page', async (req, res) => {
 });
 // 企业360°综合评估路由：分多步提取各节模板数据
 router.post('/enterprise360', async (req, res) => {
-    var _a, _b, _c;
     console.log(`enterprise360: 请求开始, body=${JSON.stringify(req.body).slice(0, 100)}`);
     try {
         const { companyName, pages: clientPages } = req.body;
@@ -525,7 +522,7 @@ router.post('/enterprise360', async (req, res) => {
             // 使用 Serper API 查找公司官网
             const searchResp = await axios_1.default.post(SERPER_API_URL, { q: `${companyName} 官网`, gl: 'cn', hl: 'zh-cn', num: 5 }, { headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000 });
             let websiteUrl = '';
-            if (((_b = (_a = searchResp.data) === null || _a === void 0 ? void 0 : _a.organic) === null || _b === void 0 ? void 0 : _b.length) > 0) {
+            if (searchResp.data?.organic?.length > 0) {
                 const filtered = searchResp.data.organic.filter((r) => {
                     const link = (r.link || '').toLowerCase();
                     return !link.includes('baike.baidu.com') && !link.includes('wikipedia.org') && !link.includes('zhihu.com');
@@ -592,7 +589,7 @@ router.post('/enterprise360', async (req, res) => {
             results = JSON.parse(combinedResp.data.choices[0].message.content);
             console.log('enterprise360: DeepSeek 全量提取返回成功');
         }
-        catch (_d) {
+        catch {
             results = combinedResp.data.choices[0].message.content;
             console.log('enterprise360: DeepSeek 返回内容非JSON，直接赋值');
         }
@@ -631,7 +628,7 @@ router.post('/enterprise360', async (req, res) => {
                 const serperResp = await axios_1.default.post(SERPER_API_URL, { q: `${companyName} ${sec.title} ${keywords}`, gl: 'cn', hl: 'zh-cn', num: 5 }, {
                     headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000
                 });
-                const extraContent = ((_c = serperResp.data.organic) === null || _c === void 0 ? void 0 : _c.map((r) => r.snippet || '').join('\n')) || '';
+                const extraContent = serperResp.data.organic?.map((r) => r.snippet || '').join('\n') || '';
                 const secPrompt = `请根据"${sec.title}"字段模板 ${sec.fields}，从以下网页内容和补充信息中提取对应字段并返回JSON：\n\n网页内容：${pages.map(p => p.content).join('\n\n')}\n\n补充信息：${extraContent}`;
                 const secResp = await axios_1.default.post('https://api.deepseek.com/v1/chat/completions', {
                     model: 'deepseek-chat',
@@ -649,7 +646,7 @@ router.post('/enterprise360', async (req, res) => {
                     results[sec.key] = JSON.parse(secResp.data.choices[0].message.content);
                     console.log(`enterprise360: 章节 ${sec.key} 补充提取成功`);
                 }
-                catch (_e) {
+                catch {
                     results[sec.key] = secResp.data.choices[0].message.content;
                     console.log(`enterprise360: 章节 ${sec.key} 补充提取非JSON，直接赋值`);
                 }

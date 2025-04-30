@@ -37,7 +37,7 @@ class AISearchService {
             new URL(url);
             return true;
         }
-        catch (_a) {
+        catch {
             return false;
         }
     }

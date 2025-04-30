@@ -49,7 +49,6 @@ router.get("/:name", async (req, res) => {
 });
 // 公司网站识别路由
 router.post('/company/website', async (req, res) => {
-    var _a, _b;
     try {
         const { companyName } = req.body;
         if (!companyName) {
@@ -74,11 +73,10 @@ router.post('/company/website', async (req, res) => {
         });
         // 提取第一个有效结果的链接作为官网
         let websiteUrl = '';
-        if (((_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.organic) === null || _b === void 0 ? void 0 : _b.length) > 0) {
+        if (response.data?.organic?.length > 0) {
             // 过滤掉百科、知乎等非官网链接
             const filteredResults = response.data.organic.filter((result) => {
-                var _a;
-                const link = ((_a = result.link) === null || _a === void 0 ? void 0 : _a.toLowerCase()) || '';
+                const link = result.link?.toLowerCase() || '';
                 return !link.includes('baike.baidu.com') &&
                     !link.includes('wikipedia.org') &&
                     !link.includes('zhihu.com') &&

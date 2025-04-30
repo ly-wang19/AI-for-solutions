@@ -7,7 +7,6 @@ class DocumentGenerationService {
         this.apiUrl = 'https://api.deepseek.com/v1/chat/completions';
     }
     async generateContent(prompt) {
-        var _a, _b, _c;
         try {
             console.log('正在调用 AI 接口...');
             const response = await fetch(this.apiUrl, {
@@ -32,7 +31,7 @@ class DocumentGenerationService {
                 throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
             }
             const data = await response.json();
-            if (!((_c = (_b = (_a = data.choices) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.message) === null || _c === void 0 ? void 0 : _c.content)) {
+            if (!data.choices?.[0]?.message?.content) {
                 throw new Error('AI 响应格式错误：缺少必要的内容字段');
             }
             const content = data.choices[0].message.content.trim();
@@ -238,7 +237,6 @@ class DocumentGenerationService {
     //         return this.generateContent(prompt);
     //     }
     async generatePPTContent(company, recommendations) {
-        var _a, _b, _c, _d;
         if (!company || !recommendations || recommendations.length === 0) {
             throw new Error('缺少必要的参数');
         }
@@ -296,37 +294,34 @@ class DocumentGenerationService {
 
     **关键数据** [柱状图]  
     - 业务覆盖：${company.location}等地区  
-    - 数字化投入：${((_a = company.aiDigitalNeeds) === null || _a === void 0 ? void 0 : _a.length) || 0}个重点方向  
+    - 数字化投入：${company.aiDigitalNeeds?.length || 0}个重点方向  
 
     ---
     ### 痛点分析 [SWOT矩阵]
     | 痛点类型 | 现状描述 | AI解决潜力 |
     |---------|----------|------------|
-    ${(_b = company.businessPainPoints) === null || _b === void 0 ? void 0 : _b.map((p, i) => `| ${['运营效率', '成本控制', '数据应用', '市场竞争'][i] || '核心痛点'} | ${p} | 可优化${[25, 30, 40, 20][i]}% |`).join('\n')}
+    ${company.businessPainPoints?.map((p, i) => `| ${['运营效率', '成本控制', '数据应用', '市场竞争'][i] || '核心痛点'} | ${p} | 可优化${[25, 30, 40, 20][i]}% |`).join('\n')}
 
     【视觉元素】热力图+优先级排序
 
     ---
     ### AI解决方案 [技术架构]
     **三层技术体系**  
-    1. 感知层：${(_c = recommendations[0]) === null || _c === void 0 ? void 0 : _c.solution.split('。')[0]}  
-    2. 平台层：${(_d = recommendations[1]) === null || _d === void 0 ? void 0 : _d.solution.split('。')[0]}  
+    1. 感知层：${recommendations[0]?.solution.split('。')[0]}  
+    2. 平台层：${recommendations[1]?.solution.split('。')[0]}  
     3. 应用层：${recommendations.slice(2).map(r => r.scenario).join('、')}  
 
     【视觉元素】技术架构示意图
 
-    ${recommendations.map((rec, i) => {
-            var _a;
-            return `
+    ${recommendations.map((rec, i) => `
     ---
     ### 方案${i + 1}：${rec.scenario} [数据看板]
     **${rec.solution.split('。')[0]}**  
     • 实施阶段：${rec.implementation.split('\n').slice(0, 2).join('→')}  
     • 预期收益：${rec.benefits.join('；')}  
 
-    [组合图表] 置信度${rec.confidence * 100}% | ROI周期${((_a = rec.predictedImpact) === null || _a === void 0 ? void 0 : _a.roiMonths) || 12}个月  
-    `;
-        }).join('\n')}
+    [组合图表] 置信度${rec.confidence * 100}% | ROI周期${rec.predictedImpact?.roiMonths || 12}个月  
+    `).join('\n')}
 
     ---
     ### 实施路线 [甘特图]

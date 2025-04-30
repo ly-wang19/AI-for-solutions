@@ -1075,9 +1075,9 @@ export class WebsiteCrawlerService {
         
         // 提取页面标题结构
         const headings = {
-          h1: $('h1').map((_, el) => $(el).text().trim()).get() as string[],
-          h2: $('h2').map((_, el) => $(el).text().trim()).get() as string[],
-          h3: $('h3').map((_, el) => $(el).text().trim()).get() as string[]
+          h1: $('h1').get().map(el => $(el).text().trim()),
+          h2: $('h2').get().map(el => $(el).text().trim()),
+          h3: $('h3').get().map(el => $(el).text().trim())
         };
         
         // 提取链接和可下载资源
@@ -1088,8 +1088,8 @@ export class WebsiteCrawlerService {
         const spaLinks: string[] = [];
         
         // 查找页面中的SPA链接
-        $('a[href^="#/"], a[href^="#!"]').each((_, link) => {
-          const href = $(link).attr('href');
+        $('a[href^="#/"], a[href^="#!"]').get().forEach(element => {
+          const href = element.attribs['href'];
           if (href) {
             const fullRoute = `${this.baseUrl}${href}`;
             spaLinks.push(fullRoute);
@@ -1220,7 +1220,7 @@ export class WebsiteCrawlerService {
   private async parseRobotsTxt(): Promise<void> {
     try {
       const robotsUrl = `${this.baseUrl}/robots.txt`;
-      const response = await axios.get(robotsUrl, { timeout: this.config.timeout });
+      const response = await axios.get<string>(robotsUrl, { timeout: this.config.timeout });
       const lines = response.data.split('\n');
       
       let currentUserAgent = '*';
@@ -1323,7 +1323,7 @@ export class WebsiteCrawlerService {
    * @param $ cheerio加载的文档
    * @returns 清理后的主要内容文本
    */
-  private extractMainContent($: cheerio.Root): string {
+  private extractMainContent($: any): string {
     // 尝试常见的主要内容区域选择器
     const mainSelectors = [
       'main', 'article', '#content', '.content', 
@@ -1424,7 +1424,7 @@ export class WebsiteCrawlerService {
     
     try {
       // 尝试多次获取页面内容(处理网络不稳定的情况)
-      let response;
+      let response: any;
       let retries = 0;
       const MAX_RETRIES = 3;
       
@@ -1450,7 +1450,7 @@ export class WebsiteCrawlerService {
               'Referer': this.baseUrl
             },
             // 跟随重定向
-            maxRedirects: 5
+            maxRedirects: 5 as number
           });
           break; // 成功获取，跳出循环
         } catch (error) {
@@ -1477,7 +1477,7 @@ export class WebsiteCrawlerService {
       
       const html = response.data;
       console.log(`成功获取页面HTML，长度: ${html.length}`);
-      console.log(html)
+      console.log(html);
       
       // 加载HTML
       const $ = cheerio.load(html);
@@ -1497,7 +1497,7 @@ export class WebsiteCrawlerService {
       }
       
       console.log(`提取内容长度: ${content.length} 字符`);
-      console.log(content)
+      console.log(content);
       // 确定页面类型
       const detectedPageType = pageType || this.getPageType(url, title, $);
       console.log(`页面类型: ${detectedPageType}`);
@@ -1507,9 +1507,9 @@ export class WebsiteCrawlerService {
       
       // 提取页面标题结构
       headings = {
-        h1: $('h1').map((_, el) => $(el).text().trim()).get() as string[],
-        h2: $('h2').map((_, el) => $(el).text().trim()).get() as string[],
-        h3: $('h3').map((_, el) => $(el).text().trim()).get() as string[]
+        h1: $('h1').get().map(el => $(el).text().trim()),
+        h2: $('h2').get().map(el => $(el).text().trim()),
+        h3: $('h3').get().map(el => $(el).text().trim())
       };
       
       // 提取链接
@@ -1719,7 +1719,7 @@ export class WebsiteCrawlerService {
    * @param $ Cheerio实例
    * @returns 元数据对象
    */
-  private extractMetadata($: cheerio.Root): PageInfo['metadata'] {
+  private extractMetadata($: any): PageInfo['metadata'] {
     // 创建元数据对象并初始化所有字段
     const metadata: PageInfo['metadata'] = {
       description: '',
@@ -1747,7 +1747,7 @@ export class WebsiteCrawlerService {
     const maxImagesToExtract = 10;
     let imageCount = 0;
     
-    $('img').each((_, img) => {
+    $('img').each((index: number, img: any) => {
       if (imageCount >= maxImagesToExtract) return false; // 超过限制，停止提取
       
       const src = $(img).attr('src');
@@ -1792,7 +1792,7 @@ export class WebsiteCrawlerService {
    * @param currentUrl 当前页面URL
    * @returns 有效的链接数组
    */
-  private extractLinks($: cheerio.Root, currentUrl: string): string[] {
+  private extractLinks($: any, currentUrl: string): string[] {
     const links: string[] = [];
     const seen = new Set<string>();
     
@@ -1800,7 +1800,7 @@ export class WebsiteCrawlerService {
     
     // 打印所有a标签的href属性，用于调试
     const allHrefs: string[] = [];
-    $('a').each((_, link) => {
+    $('a').each((_: number, link: any) => {
       const href = $(link).attr('href');
       if (href) {
         allHrefs.push(href);
@@ -1913,7 +1913,7 @@ export class WebsiteCrawlerService {
     processLinks(navLinks);
     
     // 再处理所有其他链接
-    $('a').each((_, link) => {
+    $('a').each((_: number, link: any) => {
       const href = $(link).attr('href');
       if (href) processLinks([href]);
     });
@@ -1928,7 +1928,7 @@ export class WebsiteCrawlerService {
    * @param currentUrl 当前页面URL
    * @returns 下载资源URL数组
    */
-  private extractDownloadUrls($: cheerio.Root, currentUrl: string): string[] {
+  private extractDownloadUrls($: any, currentUrl: string): string[] {
     const downloadUrls: string[] = [];
     const seen = new Set<string>();
     
@@ -2115,7 +2115,7 @@ export class WebsiteCrawlerService {
    * @param $ Cheerio实例
    * @returns 页面类型
    */
-  private getPageType(url: string, title: string, $: cheerio.Root): PageInfo['type'] {
+  private getPageType(url: string, title: string, $: any): PageInfo['type'] {
     const urlLower = url.toLowerCase();
     const titleLower = title.toLowerCase();
     const bodyText = $('body').text().toLowerCase();

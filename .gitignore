@@ -43,3 +43,4 @@ screenshots/
 *.tsbuildinfo
 .cache/
 coverage/ 
+node_modules
