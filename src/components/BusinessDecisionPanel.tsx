@@ -2759,7 +2759,7 @@ ${assignmentResult.assignments.map((assignment: any) => {
             </CardContent>
           </Card>
 
-          {/* {/* 修改搜索结果展示区域 */}
+          {/* 修改搜索结果展示区域
           {searchResults.length > 0 && (
             <Card sx={{ mb: 3 }}>
               <CardContent>
