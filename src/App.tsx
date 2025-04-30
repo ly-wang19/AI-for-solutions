@@ -13,6 +13,7 @@ import AIPersonSearch from './components/AIPersonSearch';
 import CompanyAnalyzer from './components/CompanyWebsiteAnalyzer';
 import Company360Analyzer from './components/Company360Analyzer';
 import Company360 from './components/company360';
+import BusinessDecisionPanel from './components/BusinessDecisionPanel';
 
 const App = () => {
   console.log('App组件开始渲染');
@@ -35,6 +36,7 @@ const App = () => {
             <Route path="/company-analyzer" element={<CompanyAnalyzer />} />
             <Route path="/company-360-analyzer" element={<Company360Analyzer />} />
             <Route path="/company360" element={<Company360 />} />
+            <Route path="/business-decision" element={<BusinessDecisionPanel />} />
           </Routes>
         </Router>
       </ThemeProvider>

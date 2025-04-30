@@ -22,6 +22,7 @@ import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import ContactMailIcon from '@mui/icons-material/ContactMail';
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
+import SettingsSuggestIcon from '@mui/icons-material/SettingsSuggest';
 import CaseStudyCard from './CaseStudyCard';
 
 // 添加全局CSS样式，确保字体大小一致
@@ -70,14 +71,13 @@ const HomePage = () => {
     };
   }, []);
 
-  // 快速功能入口
+  // 更新功能模块
   const modules = [
     { title: '创始人搜索', description: '快速搜索企业创始人信息', icon: <PersonSearchIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/ai-person-search' },
-    { title: '企业搜索', description: '深度分析企业运营情况', icon: <BusinessIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/company-analyzer' },
     { title: '企业360°', description: '全方位企业360度评估分析', icon: <BusinessCenterIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/company-360-analyzer' },
     { title: '行业报告', description: '生成专业行业分析报告', icon: <AssessmentIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/report-generator' },
-    { title: '方案推荐', description: '定制化AI解决方案生成', icon: <SupportAgentIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/solutions' },
-    { title: '产品对比', description: '对比不同AI产品和服务', icon: <CompareArrowsIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/ai-search-comparator' },
+    { title: '企业决策', description: '智能企业决策支持系统', icon: <BusinessIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/business-decision' },
+    { title: '行动方案', description: '定制化AI解决方案生成', icon: <SettingsSuggestIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/solutions' },
     { title: '联系我们', description: '获取更多支持和帮助', icon: <ContactMailIcon sx={{ fontSize: 40, color: theme.palette.primary.main }} />, path: '/contact' }
   ];
 

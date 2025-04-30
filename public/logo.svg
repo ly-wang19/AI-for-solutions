@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200" height="200" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <!-- 背景圆形 -->
+    <circle cx="100" cy="100" r="90" fill="#0066cc" opacity="0.1"/>
+    
+    <!-- AI文字 -->
+    <text x="100" y="120" font-family="Arial, sans-serif" font-size="60" font-weight="bold" fill="#0066cc" text-anchor="middle">AI</text>
+    
+    <!-- 环绕的科技线条 -->
+    <g stroke="#0066cc" fill="none" stroke-width="2">
+        <path d="M30,100 Q100,30 170,100" opacity="0.6"/>
+        <path d="M30,120 Q100,190 170,120" opacity="0.6"/>
+        
+        <!-- 连接点 -->
+        <circle cx="30" cy="100" r="4" fill="#0066cc"/>
+        <circle cx="170" cy="100" r="4" fill="#0066cc"/>
+        <circle cx="30" cy="120" r="4" fill="#0066cc"/>
+        <circle cx="170" cy="120" r="4" fill="#0066cc"/>
+    </g>
+    
+    <!-- 装饰性圆点 -->
+    <g fill="#0066cc">
+        <circle cx="65" cy="65" r="3" opacity="0.4"/>
+        <circle cx="135" cy="65" r="3" opacity="0.4"/>
+        <circle cx="65" cy="135" r="3" opacity="0.4"/>
+        <circle cx="135" cy="135" r="3" opacity="0.4"/>
+    </g>
+</svg> 

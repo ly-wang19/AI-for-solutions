@@ -442,7 +442,7 @@ class CompanyAnalysisAPI {
       
       // 调用直接爬取网站API
       const response = await axios.post(
-        `${SCRAPER_API_BASE_URL}/scraper/website/direct`,
+        `${SCRAPER_API_BASE_URL}/scrape/website/direct`,
         {
           url,
           config: {
@@ -534,7 +534,7 @@ class CompanyAnalysisAPI {
     try {
       // 尝试使用备用爬虫API
       const response = await axios.post(
-        `${SCRAPER_API_BASE_URL}/scraper/website/backup`,
+        `${SCRAPER_API_BASE_URL}/scrape/website/backup`,
         {
           url,
           forceUsePuppeteer: true,
@@ -1017,7 +1017,7 @@ ${companyInfo.description || '暂无详细描述'}
       
       // 调用企业360度评估API
       const response = await axios.post(
-        `${SCRAPER_API_BASE_URL}/scraper/enterprise360`,
+        `${SCRAPER_API_BASE_URL}/scrape/enterprise360`,
         {
           companyName,
           pages

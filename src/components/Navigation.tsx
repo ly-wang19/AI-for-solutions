@@ -76,10 +76,11 @@ const Navigation = () => {
   const navigationItems = [
     { text: '首页', path: '/' },
     { text: '创始人搜索', path: '/ai-person-search' },
-    { text: '企业搜索', path: '/company-analyzer' },
+    // { text: '企业搜索', path: '/company-analyzer' },
     { text: '企业360°', path: '/company-360-analyzer' },
     { text: '行业报告', path: '/report-generator' },
-    { text: '方案推荐', path: '/solutions' },
+    { text: '企业决策', path: '/business-decision' },
+    { text: ' AI解决方案', path: '/solutions' },
 //    { text: '产品对比', path: '/ai-search-comparator' },
     { text: '联系我们', path: '/contact' },
   ];
@@ -147,7 +148,8 @@ const Navigation = () => {
             }}
           >
             <StyledLink to="/">
-            多智引擎（MultiAgent Engine）
+            {/* 多智引擎（MultiAgent Engine） */}
+            企业AI解决方案
             </StyledLink>
           </Typography>
 
