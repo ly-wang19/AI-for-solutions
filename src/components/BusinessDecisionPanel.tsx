@@ -868,7 +868,7 @@ const InsightSummaryPanel = ({
                     关键行动
                   </Typography>
                   <List dense>
-                    {safeArray(recommendation?.keyActions).map((action: string, index: number) => (
+                    {Array.isArray(recommendation?.keyActions) && recommendation.keyActions.map((action: string, index: number) => (
                       <ListItem key={index}>
                         <ListItemIcon>
                           <PlayArrow color="primary" />
@@ -883,7 +883,7 @@ const InsightSummaryPanel = ({
                     所需资源
                   </Typography>
                   <List dense>
-                    {safeArray(recommendation?.requiredResources).map((resource: string, index: number) => (
+                    {Array.isArray(recommendation?.requiredResources) && recommendation.requiredResources.map((resource: string, index: number) => (
                       <ListItem key={index}>
                         <ListItemIcon>
                           <Assignment color="primary" />
