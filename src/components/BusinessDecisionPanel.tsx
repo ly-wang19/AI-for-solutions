@@ -860,7 +860,11 @@ const InsightSummaryPanel = ({
             </Typography>
             <Box sx={{ mb: 2 }}>
               <Typography variant="h6" gutterBottom>
-                {recommendation?.mainStrategy || ''}
+                {typeof recommendation?.mainStrategy === 'string'
+                  ? recommendation.mainStrategy
+                  : typeof recommendation?.mainStrategy === 'object'
+                    ? recommendation.mainStrategy.mainStrategy
+                    : ''}
               </Typography>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
@@ -868,14 +872,25 @@ const InsightSummaryPanel = ({
                     关键行动
                   </Typography>
                   <List dense>
-                    {Array.isArray(recommendation?.keyActions) && recommendation.keyActions.map((action: string, index: number) => (
-                      <ListItem key={index}>
-                        <ListItemIcon>
-                          <PlayArrow color="primary" />
-                        </ListItemIcon>
-                        <MuiListItemText primary={action} />
-                      </ListItem>
-                    ))}
+                    {Array.isArray(recommendation?.keyActions)
+                      ? recommendation.keyActions.map((action: string, index: number) => (
+                          <ListItem key={index}>
+                            <ListItemIcon>
+                              <PlayArrow color="primary" />
+                            </ListItemIcon>
+                            <MuiListItemText primary={action} />
+                          </ListItem>
+                        ))
+                      : Array.isArray(recommendation?.mainStrategy?.keyActions)
+                        ? recommendation.mainStrategy.keyActions.map((action: string, index: number) => (
+                            <ListItem key={index}>
+                              <ListItemIcon>
+                                <PlayArrow color="primary" />
+                              </ListItemIcon>
+                              <MuiListItemText primary={action} />
+                            </ListItem>
+                          ))
+                        : null}
                   </List>
                 </Grid>
                 <Grid item xs={12} md={6}>
@@ -883,14 +898,25 @@ const InsightSummaryPanel = ({
                     所需资源
                   </Typography>
                   <List dense>
-                    {Array.isArray(recommendation?.requiredResources) && recommendation.requiredResources.map((resource: string, index: number) => (
-                      <ListItem key={index}>
-                        <ListItemIcon>
-                          <Assignment color="primary" />
-                        </ListItemIcon>
-                        <MuiListItemText primary={resource} />
-                      </ListItem>
-                    ))}
+                    {Array.isArray(recommendation?.requiredResources)
+                      ? recommendation.requiredResources.map((resource: string, index: number) => (
+                          <ListItem key={index}>
+                            <ListItemIcon>
+                              <Assignment color="primary" />
+                            </ListItemIcon>
+                            <MuiListItemText primary={resource} />
+                          </ListItem>
+                        ))
+                      : Array.isArray(recommendation?.mainStrategy?.requiredResources)
+                        ? recommendation.mainStrategy.requiredResources.map((resource: string, index: number) => (
+                            <ListItem key={index}>
+                              <ListItemIcon>
+                                <Assignment color="primary" />
+                              </ListItemIcon>
+                              <MuiListItemText primary={resource} />
+                            </ListItem>
+                          ))
+                        : null}
                   </List>
                 </Grid>
               </Grid>
@@ -899,10 +925,12 @@ const InsightSummaryPanel = ({
                   预期结果
                 </Typography>
                 <Typography variant="body1">
-                  {recommendation?.expectedResults || ''}
+                  {typeof recommendation?.expectedResults === 'string'
+                    ? recommendation.expectedResults
+                    : recommendation?.mainStrategy?.expectedResults || ''}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                  预计完成时间：{recommendation?.timeline || '待定'}
+                  预计完成时间：{recommendation?.timeline || recommendation?.mainStrategy?.timeline || '待定'}
                 </Typography>
               </Box>
             </Box>
