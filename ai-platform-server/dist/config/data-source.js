@@ -85,4 +85,3 @@ console.log('DataSource初始化配置', {
     entities: connectionOptions.entities
 });
 exports.AppDataSource = new typeorm_1.DataSource(connectionOptions);
-//# sourceMappingURL=data-source.js.map

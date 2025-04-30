@@ -14,7 +14,7 @@ export class CompanyController {
         } catch (error) {
             logger.error('获取公司列表失败:', error);
             console.error('获取公司列表失败:', error);
-            res.status(500).json({ error: '获取公司列表失败', details: error.message });
+            res.status(500).json({ error: '获取公司列表失败', details: (error as Error).message });
         }
     }
 
@@ -34,7 +34,7 @@ export class CompanyController {
         } catch (error) {
             logger.error(`获取公司信息失败: ${req.params.name}`, error);
             console.error('获取公司信息失败:', error);
-            res.status(500).json({ error: '获取公司信息失败', details: error.message });
+            res.status(500).json({ error: '获取公司信息失败', details: (error as Error).message });
         }
     }
 
@@ -100,7 +100,7 @@ export class CompanyController {
         } catch (error) {
             logger.error(`创建公司失败: ${req.body.name}`, error);
             console.error('创建公司失败:', error);
-            res.status(500).json({ error: '创建公司失败', details: error.message });
+            res.status(500).json({ error: '创建公司失败', details: (error as Error).message });
         }
     }
 
@@ -136,7 +136,7 @@ export class CompanyController {
         } catch (error) {
             logger.error(`更新公司失败: ${req.params.name}`, error);
             console.error('更新公司失败:', error);
-            res.status(500).json({ error: '更新公司失败', details: error.message });
+            res.status(500).json({ error: '更新公司失败', details: (error as Error).message });
         }
     }
 
@@ -158,7 +158,7 @@ export class CompanyController {
         } catch (error) {
             logger.error(`删除公司失败: ${req.params.name}`, error);
             console.error('删除公司失败:', error);
-            res.status(500).json({ error: '删除公司失败', details: error.message });
+            res.status(500).json({ error: '删除公司失败', details: (error as Error).message });
         }
     }
 } 

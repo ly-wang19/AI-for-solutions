@@ -1,4 +1,13 @@
 "use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DocumentGenerationService = void 0;
 class DocumentGenerationService {
@@ -6,47 +15,51 @@ class DocumentGenerationService {
         this.apiKey = process.env.DEEPSEEK_API_KEY || '';
         this.apiUrl = 'https://api.deepseek.com/v1/chat/completions';
     }
-    async generateContent(prompt) {
-        try {
-            console.log('正在调用 AI 接口...');
-            const response = await fetch(this.apiUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${this.apiKey}`
-                },
-                body: JSON.stringify({
-                    model: 'deepseek-chat',
-                    messages: [
-                        {
-                            role: 'user',
-                            content: prompt
-                        }
-                    ],
-                    temperature: 0.7,
-                    max_tokens: 4000
-                })
-            });
-            if (!response.ok) {
-                throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
+    generateContent(prompt) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c;
+            try {
+                console.log('正在调用 AI 接口...');
+                const response = yield fetch(this.apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${this.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: [
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 4000
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
+                }
+                const data = yield response.json();
+                if (!((_c = (_b = (_a = data.choices) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.message) === null || _c === void 0 ? void 0 : _c.content)) {
+                    throw new Error('AI 响应格式错误：缺少必要的内容字段');
+                }
+                const content = data.choices[0].message.content.trim();
+                console.log('AI 返回的原始内容:', content);
+                return content;
             }
-            const data = await response.json();
-            if (!data.choices?.[0]?.message?.content) {
-                throw new Error('AI 响应格式错误：缺少必要的内容字段');
+            catch (error) {
+                console.error('生成内容失败:', error);
+                throw error;
             }
-            const content = data.choices[0].message.content.trim();
-            console.log('AI 返回的原始内容:', content);
-            return content;
-        }
-        catch (error) {
-            console.error('生成内容失败:', error);
-            throw error;
-        }
+        });
     }
-    async generateWordContent(company, recommendations) {
-        try {
-            console.log('开始生成结构化文档内容...');
-            const prompt = `请根据以下公司信息和AI推荐方案，生成一份完整的、专业的结构化文档内容，返回严格规范的JSON格式数据。文档总字数不少于2000字，要求内容详实、数据具体、方案可行。
+    generateWordContent(company, recommendations) {
+        return __awaiter(this, void 0, void 0, function* () {
+            try {
+                console.log('开始生成结构化文档内容...');
+                const prompt = `请根据以下公司信息和AI推荐方案，生成一份完整的、专业的结构化文档内容，返回严格规范的JSON格式数据。文档总字数不少于2000字，要求内容详实、数据具体、方案可行。
             要求：
             1. 按照国际咨询公司标准文档结构组织内容
             2. 每个部分必须包含标题和3-5个内容段落（每段50-100字）
@@ -161,31 +174,32 @@ class DocumentGenerationService {
     4. 使用规范的商业文档用语，避免口语化
     5. 返回格式必须是合法的JSON，不要包含任何其他内容
     6. 不要使用反引号或其他特殊字符`;
-            console.log('发送到AI的提示词:', prompt);
-            const response = await this.generateContent(prompt);
-            // 尝试清理和解析JSON
-            let cleanedResponse = response;
-            // 移除可能存在的代码块标记
-            cleanedResponse = cleanedResponse.replace(/```json\s*/g, '').replace(/```\s*$/g, '');
-            // 移除其他可能的非JSON内容
-            cleanedResponse = cleanedResponse.trim();
-            try {
-                const sections = JSON.parse(cleanedResponse);
-                console.log('解析后的文档结构:', JSON.stringify(sections, null, 2));
-                return sections;
+                console.log('发送到AI的提示词:', prompt);
+                const response = yield this.generateContent(prompt);
+                // 尝试清理和解析JSON
+                let cleanedResponse = response;
+                // 移除可能存在的代码块标记
+                cleanedResponse = cleanedResponse.replace(/```json\s*/g, '').replace(/```\s*$/g, '');
+                // 移除其他可能的非JSON内容
+                cleanedResponse = cleanedResponse.trim();
+                try {
+                    const sections = JSON.parse(cleanedResponse);
+                    console.log('解析后的文档结构:', JSON.stringify(sections, null, 2));
+                    return sections;
+                }
+                catch (error) {
+                    if (error instanceof Error) {
+                        console.error('JSON解析失败，原始内容:', cleanedResponse);
+                        throw new Error(`JSON解析失败: ${error.message}`);
+                    }
+                    throw error;
+                }
             }
             catch (error) {
-                if (error instanceof Error) {
-                    console.error('JSON解析失败，原始内容:', cleanedResponse);
-                    throw new Error(`JSON解析失败: ${error.message}`);
-                }
+                console.error('生成结构化内容失败:', error);
                 throw error;
             }
-        }
-        catch (error) {
-            console.error('生成结构化内容失败:', error);
-            throw error;
-        }
+        });
     }
     //     async generatePPTContent(company: Company, recommendations: AIRecommendation[]): Promise<string> {
     //         if (!company || !recommendations || recommendations.length === 0) {
@@ -236,13 +250,15 @@ class DocumentGenerationService {
     // `;
     //         return this.generateContent(prompt);
     //     }
-    async generatePPTContent(company, recommendations) {
-        if (!company || !recommendations || recommendations.length === 0) {
-            throw new Error('缺少必要的参数');
-        }
-        const foundedYear = company.founded ? Number(company.founded) : new Date().getFullYear(); // 如果公司成立年份未提供，默认为当前年份
-        const yearsOfExperience = new Date().getFullYear() - foundedYear;
-        const prompt = `
+    generatePPTContent(company, recommendations) {
+        return __awaiter(this, void 0, void 0, function* () {
+            var _a, _b, _c, _d;
+            if (!company || !recommendations || recommendations.length === 0) {
+                throw new Error('缺少必要的参数');
+            }
+            const foundedYear = company.founded ? Number(company.founded) : new Date().getFullYear(); // 如果公司成立年份未提供，默认为当前年份
+            const yearsOfExperience = new Date().getFullYear() - foundedYear;
+            const prompt = `
     # 专业PPT内容生成模板
 
     ## 数据说明：
@@ -294,34 +310,37 @@ class DocumentGenerationService {
 
     **关键数据** [柱状图]  
     - 业务覆盖：${company.location}等地区  
-    - 数字化投入：${company.aiDigitalNeeds?.length || 0}个重点方向  
+    - 数字化投入：${((_a = company.aiDigitalNeeds) === null || _a === void 0 ? void 0 : _a.length) || 0}个重点方向  
 
     ---
     ### 痛点分析 [SWOT矩阵]
     | 痛点类型 | 现状描述 | AI解决潜力 |
     |---------|----------|------------|
-    ${company.businessPainPoints?.map((p, i) => `| ${['运营效率', '成本控制', '数据应用', '市场竞争'][i] || '核心痛点'} | ${p} | 可优化${[25, 30, 40, 20][i]}% |`).join('\n')}
+    ${(_b = company.businessPainPoints) === null || _b === void 0 ? void 0 : _b.map((p, i) => `| ${['运营效率', '成本控制', '数据应用', '市场竞争'][i] || '核心痛点'} | ${p} | 可优化${[25, 30, 40, 20][i]}% |`).join('\n')}
 
     【视觉元素】热力图+优先级排序
 
     ---
     ### AI解决方案 [技术架构]
     **三层技术体系**  
-    1. 感知层：${recommendations[0]?.solution.split('。')[0]}  
-    2. 平台层：${recommendations[1]?.solution.split('。')[0]}  
+    1. 感知层：${(_c = recommendations[0]) === null || _c === void 0 ? void 0 : _c.solution.split('。')[0]}  
+    2. 平台层：${(_d = recommendations[1]) === null || _d === void 0 ? void 0 : _d.solution.split('。')[0]}  
     3. 应用层：${recommendations.slice(2).map(r => r.scenario).join('、')}  
 
     【视觉元素】技术架构示意图
 
-    ${recommendations.map((rec, i) => `
+    ${recommendations.map((rec, i) => {
+                var _a;
+                return `
     ---
     ### 方案${i + 1}：${rec.scenario} [数据看板]
     **${rec.solution.split('。')[0]}**  
     • 实施阶段：${rec.implementation.split('\n').slice(0, 2).join('→')}  
     • 预期收益：${rec.benefits.join('；')}  
 
-    [组合图表] 置信度${rec.confidence * 100}% | ROI周期${rec.predictedImpact?.roiMonths || 12}个月  
-    `).join('\n')}
+    [组合图表] 置信度${rec.confidence * 100}% | ROI周期${((_a = rec.predictedImpact) === null || _a === void 0 ? void 0 : _a.roiMonths) || 12}个月  
+    `;
+            }).join('\n')}
 
     ---
     ### 实施路线 [甘特图]
@@ -352,8 +371,8 @@ class DocumentGenerationService {
     4. 使用行业标准术语体系
     5. 保持咨询公司级别的专业表述
     `;
-        return this.generateContent(prompt);
+            return this.generateContent(prompt);
+        });
     }
 }
 exports.DocumentGenerationService = DocumentGenerationService;
-//# sourceMappingURL=DocumentGenerationService.js.map

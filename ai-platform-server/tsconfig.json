@@ -1,26 +1,19 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "CommonJS",
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": false,
-    "noImplicitAny": false,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "emitDecoratorMetadata": true,
+    "target": "es2016",
+    "lib": ["es6", "dom"],
     "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "module": "commonjs",
+    "rootDir": "./src",
     "moduleResolution": "node",
-    "sourceMap": true,
-    "resolveJsonModule": true,
-    "ignoreDeprecations": "5.0",
-    "types": ["node", "puppeteer"],
-    "allowSyntheticDefaultImports": true,
-    "noEmitOnError": false,
-    "checkJs": false
+    "baseUrl": "./src",
+    "outDir": "./dist",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "skipLibCheck": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/test-export.ts", "src/standalone.ts"]
+  "exclude": ["node_modules", "dist"]
 }

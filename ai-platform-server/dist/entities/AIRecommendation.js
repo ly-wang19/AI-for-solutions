@@ -66,4 +66,3 @@ __decorate([
 exports.AIRecommendation = AIRecommendation = __decorate([
     (0, typeorm_1.Entity)('ai_recommendations')
 ], AIRecommendation);
-//# sourceMappingURL=AIRecommendation.js.map

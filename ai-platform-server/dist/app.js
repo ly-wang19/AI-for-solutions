@@ -69,4 +69,3 @@ if (require.main === module) {
         console.log(`服务器直接从app.js启动，运行在端口 ${PORT}`);
     });
 }
-//# sourceMappingURL=app.js.map

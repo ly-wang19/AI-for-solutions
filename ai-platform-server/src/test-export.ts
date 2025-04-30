@@ -3,6 +3,8 @@ import { CompanyService } from './services/CompanyService';
 import { AIRecommendationService } from './services/AIRecommendationService';
 import { PPTAgentService } from './services/PPTAgentService';
 import { AppDataSource } from './config/data-source';
+import { AIRecommendation } from './entities/AIRecommendation';
+import { Company } from './entities/Company';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -62,17 +64,8 @@ async function testExport() {
             
             // 准备数据
             const data = {
-                company: {
-                    name: company.name,
-                    industry: company.industry,
-                    size: company.size
-                },
-                recommendations: recommendations.map(rec => ({
-                    title: rec.title,
-                    scenario: rec.scenario,
-                    solution: rec.solution,
-                    benefits: rec.benefits
-                }))
+                company,
+                recommendations
             };
 
             await pptAgentService.generatePPT(data, pptOutputPath);

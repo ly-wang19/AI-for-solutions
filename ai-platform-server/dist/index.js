@@ -53,4 +53,3 @@ data_source_1.AppDataSource.initialize()
     console.error('数据库连接失败:', error);
     logger_1.default.error('数据库连接失败:', error);
 });
-//# sourceMappingURL=index.js.map

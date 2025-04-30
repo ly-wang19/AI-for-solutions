@@ -103,4 +103,3 @@ exports.Company = Company = __decorate([
     (0, typeorm_1.Entity)('companies'),
     __metadata("design:paramtypes", [])
 ], Company);
-//# sourceMappingURL=Company.js.map

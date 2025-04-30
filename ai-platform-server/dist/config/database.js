@@ -31,4 +31,3 @@ exports.AppDataSource = new typeorm_1.DataSource({
     subscribers: [],
     migrations: [],
 });
-//# sourceMappingURL=database.js.map

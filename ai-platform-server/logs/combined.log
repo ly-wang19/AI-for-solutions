@@ -497,3 +497,7 @@
 {"level":"info","message":"数据库连接成功","timestamp":"2025-04-30T09:18:46.437Z"}
 {"level":"info","message":"服务器运行在端口 3001","timestamp":"2025-04-30T12:17:17.482Z"}
 {"level":"info","message":"数据库连接成功","timestamp":"2025-04-30T12:17:19.754Z"}
+{"address":"0.0.0.0","code":"EADDRINUSE","errno":-48,"level":"error","message":"未捕获的异常: listen EADDRINUSE: address already in use 0.0.0.0:3001","port":3001,"stack":"Error: listen EADDRINUSE: address already in use 0.0.0.0:3001\n    at Server.setupListenHandle [as _listen2] (node:net:1939:16)\n    at listenInCluster (node:net:1996:12)\n    at node:net:2205:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)","syscall":"listen","timestamp":"2025-04-30T12:30:38.968Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-30T12:30:41.041Z"}
+{"level":"info","message":"服务器运行在端口 3001","timestamp":"2025-04-30T12:31:15.246Z"}
+{"level":"info","message":"数据库连接成功","timestamp":"2025-04-30T12:31:18.234Z"}

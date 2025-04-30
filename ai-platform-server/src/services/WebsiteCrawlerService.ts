@@ -3,6 +3,7 @@ import * as cheerio from 'cheerio';
 import { URL } from 'url';
 import * as path from 'path';
 import * as puppeteer from 'puppeteer';
+import { CheerioAPI } from 'cheerio';
 
 // 页面信息类型
 export interface PageInfo {
@@ -1740,7 +1741,7 @@ export class WebsiteCrawlerService {
     // 提取关键词
     const keywords = $('meta[name="keywords"]').attr('content');
     if (keywords) {
-      metadata.keywords = keywords.split(',').map(k => k.trim());
+      metadata.keywords = keywords.split(',').map((k: string) => k.trim());
     }
     
     // 提取图片 - 限制数量避免内存占用过大
@@ -1810,10 +1811,13 @@ export class WebsiteCrawlerService {
     
     // 提取所有菜单和导航链接
     const navLinks: string[] = [];
-    $('nav a, .nav a, .navbar a, .menu a, .navigation a, header a, .header a, .top-menu a, .main-menu a').each((_, link) => {
+    $('nav a, .nav a, .navbar a, .menu a, .navigation a, header a, .header a, .top-menu a, .main-menu a').each((index: number, link: any) => {
       const href = $(link).attr('href');
       if (href && !href.startsWith('javascript:')) {
-        navLinks.push(href);
+        const absoluteUrl = this.resolveUrl(currentUrl, href);
+        if (absoluteUrl) {
+          navLinks.push(absoluteUrl);
+        }
       }
     });
     console.log(`提取到 ${navLinks.length} 个导航链接`);
@@ -1933,7 +1937,7 @@ export class WebsiteCrawlerService {
     const seen = new Set<string>();
     
     // 查找所有下载链接
-    $('a[href$=".pdf"], a[href$=".doc"], a[href$=".docx"], a[href$=".xls"], a[href$=".xlsx"], a[href$=".ppt"], a[href$=".pptx"], a[href$=".zip"], a[href$=".rar"]').each((_, link) => {
+    $('a[href$=".pdf"], a[href$=".doc"], a[href$=".docx"], a[href$=".xls"], a[href$=".xlsx"], a[href$=".ppt"], a[href$=".pptx"], a[href$=".zip"], a[href$=".rar"]').each((index: number, link: any) => {
       const href = $(link).attr('href');
       if (!href) return;
       
@@ -2146,6 +2150,22 @@ export class WebsiteCrawlerService {
     }
     
     return 'other';
+  }
+
+  /**
+   * 解析URL
+   * @param baseUrl 基础URL
+   * @param href 相对URL
+   * @returns 解析后的完整URL
+   */
+  private resolveUrl(baseUrl: string, href: string): string | null {
+    try {
+      const parsedUrl = new URL(href, baseUrl);
+      return parsedUrl.href;
+    } catch (error) {
+      console.warn('无法解析相对URL:', href, error);
+      return null;
+    }
   }
 }
 
