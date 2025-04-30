@@ -1625,22 +1625,20 @@ const BusinessDecisionPanel: React.FC = () => {
 
   const queryBusinessMetrics = async (question: string): Promise<DataInsights> => {
     try {
-      // 1. 构建多维度的成本相关搜索查询
+      // 1. 构建多个维度的搜索查询
       const searchQueries = [
-        // 基础成本数据查询
-        `${question} 最新成本数据 具体数字`,
-        // 成本结构查询
-        `${question} 成本构成 成本占比 主要成本项`,
-        // 同行业对标查询
-        `${question} 行业平均成本 标杆企业 成本对比`,
-        // 成本趋势查询
-        `${question} 成本变动趋势 成本增长率`,
-        // 成本管控措施
-        `${question} 成本管控 降本增效 措施`,
-        // 供应链成本
-        `${question} 供应链成本 采购成本 物流成本`,
-        // 生产效率
-        `${question} 生产效率 单位成本 产能利用率`
+        // 基础数据查询
+        `${question} 最新数据 具体数字`,
+        // 市场表现查询
+        `${question} 市值 股价 市场表现 行业排名`,
+        // 财务指标查询
+        `${question} 营收 利润 增长率 财务指标`,
+        // 运营指标查询
+        `${question} 运营数据 效率 成本`,
+        // 竞争对手对比
+        `${question} 竞争对手 对标公司 市场份额`,
+        // 行业趋势
+        `${question} 行业趋势 市场预期 分析师观点`
       ];
 
       // 2. 并行执行多个搜索请求
@@ -1650,27 +1648,26 @@ const BusinessDecisionPanel: React.FC = () => {
       // 3. 合并所有搜索结果
       const allSearchResults = searchResultsArray.flat();
 
-      // 4. 构建成本分析专用的数据提取提示词
-      const dataPrompt = `请从以下搜索结果中提取关于成本的关键数据指标和洞察。要求：
-
-1. 成本数据要求：
-   - 提取所有具体的成本数据（包括但不限于：原材料成本、人工成本、制造费用等）
+      // 4. 构建更智能的数据提取提示词
+      const dataPrompt = `请从以下搜索结果中提取关键数据指标和洞察。要求：
+1. 数据要求：
+   - 提取所有具体的数字指标（包括但不限于：股价、市值、增长率、份额等）
    - 标注数据的时间点，确保是最新数据
-   - 计算同比、环比变化
-   - 识别成本变化趋势
+   - 对数据进行同比、环比分析
+   - 识别数据变化趋势
 
 2. 分析维度：
-   - 成本结构：各类成本占比、主要成本项
-   - 行业对标：与行业平均水平对比、与标杆企业差距
-   - 效率指标：单位产出成本、产能利用率
-   - 供应链：原材料采购成本、物流成本
-   - 运营效率：人员效率、设备效率
+   - 市场表现：股价、市值、估值水平等
+   - 财务指标：营收、利润、现金流等
+   - 运营指标：效率、成本、产能等
+   - 行业对比：市场份额、竞争优势等
+   - 未来预期：增长预测、市场预期等
 
 3. 分析要求：
-   - 突出异常成本项
-   - 分析成本上升原因
-   - 识别成本优化机会
-   - 预测成本趋势
+   - 突出关键变化和异常点
+   - 分析数据背后的原因
+   - 对比行业标准和竞争对手
+   - 预测可能的发展趋势
 
 搜索结果：
 ${allSearchResults.map(result => `
@@ -1693,14 +1690,12 @@ ${allSearchResults.map(result => `
       "source": "数据来源",
       "timestamp": "数据时间",
       "description": "数据说明",
-      "dimension": "成本类别"
+      "dimension": "所属维度"
     }
   ],
   "summary": [
-    "成本结构发现",
-    "异常成本项",
-    "优化机会",
-    "行业对标差距"
+    "关键发现1",
+    "关键发现2"
   ]
 }`;
 
@@ -1709,16 +1704,17 @@ ${allSearchResults.map(result => `
 
       // 5. 如果没有提取到足够的数据，进行补充分析
       if (!extractedData.metrics || extractedData.metrics.length < 3) {
-        const supplementaryPrompt = `基于问题"${question}"，请补充以下维度的成本相关预估数据和分析：
-1. 行业平均成本水平
-2. 标杆企业成本结构
-3. 典型成本优化空间
-4. 未来成本趋势预测
+        const supplementaryPrompt = `基于问题"${question}"，请补充以下维度的预估数据和分析：
+1. 市场规模和潜力
+2. 行业平均水平
+3. 标杆企业表现
+4. 未来增长预期
 请保持与之前相同的JSON格式返回。`;
 
         const supplementaryResponse = await api.deepseekAnalysis(supplementaryPrompt);
         const supplementaryData = JSON.parse(supplementaryResponse.choices[0].message.content);
         
+        // 合并补充数据
         extractedData.metrics = [
           ...(extractedData.metrics || []),
           ...(supplementaryData.metrics || [])
@@ -1747,9 +1743,9 @@ ${allSearchResults.map(result => `
         if (timeB !== timeA) return timeB - timeA;
         
         // 其次按变化率排序
-        const changeA = Math.abs(a.changeRate || 0);
-        const changeB = Math.abs(b.changeRate || 0);
-        return changeB - changeA;
+        const changeA = a.changeRate || 0;
+        const changeB = b.changeRate || 0;
+        return Math.abs(changeB) - Math.abs(changeA);
       });
 
       return {
@@ -1757,10 +1753,10 @@ ${allSearchResults.map(result => `
         summary: extractedData.summary || []
       };
     } catch (error) {
-      console.error('成本数据获取失败:', error);
+      console.error('数据获取失败:', error);
       return {
         metrics: [],
-        summary: ['暂时无法获取相关成本数据，请稍后重试']
+        summary: ['暂时无法获取相关数据，请稍后重试']
       };
     }
   };
