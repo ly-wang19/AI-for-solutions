@@ -62,6 +62,17 @@ services:
       - key: VITE_SERPER_API_KEY
         value: b27fc0d9f8c15ac9af3af27e0d0968d89c775f5e
 
+  # 后端API服务
+  - type: web
+    name: ai-platform-server
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    nodeVersion: 18.x
+    envVars:
+      - key: NODE_ENV
+        value: production
+
 databases:
   - name: ai-platform-db
     plan: free
