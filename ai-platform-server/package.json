@@ -58,7 +58,7 @@
     "nodemon": "^3.0.1",
     "ts-node": "^10.9.2",
     "typeorm-ts-node-commonjs": "^0.3.20",
-    "typescript": "^5.8.3"
+    "typescript": "^4.9.5"
   },
   "engines": {
     "node": ">=18.0.0"
