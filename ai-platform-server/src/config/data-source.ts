@@ -19,7 +19,7 @@ if (useRemoteDb || process.env.DATABASE_URL) {
     connectionOptions = {
         type: "postgres",
         url: process.env.DATABASE_URL || REMOTE_DATABASE_URL,
-        synchronize: false, // 关闭自动同步，避免表结构修改
+        synchronize: true, // 自动同步数据库表结构
         logging: false,
         entities: [Company, AIRecommendation],
         migrations: [],
