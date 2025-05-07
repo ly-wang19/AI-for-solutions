@@ -13,53 +13,20 @@ set -e
 echo "Node.js版本: $(node -v)"
 echo "NPM版本: $(npm -v)"
 
-# 创建一个临时的tsconfig.json，排除standalone.ts
-echo "创建临时的tsconfig.json，排除standalone.ts..."
-cat > tsconfig.temp.json << EOL
-{
-  "compilerOptions": {
-    "target": "ES2020",
-    "module": "CommonJS",
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "moduleResolution": "node",
-    "sourceMap": true,
-    "resolveJsonModule": true,
-    "jsx": "preserve",
-    "declaration": true
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/test-export.ts", "src/standalone.ts"]
-}
-EOL
-
-# 备份原始tsconfig
-cp tsconfig.json tsconfig.json.bak
-# 使用临时配置
-mv tsconfig.temp.json tsconfig.json
+# 清理并重新安装依赖
+echo "清理并重新安装依赖..."
+rm -rf node_modules
+rm -f package-lock.json
+npm cache clean --force
 
 # 安装依赖
 echo "安装依赖..."
-npm install || { 
-  echo "依赖安装失败，尝试使用--no-optional标志"; 
-  npm install --no-optional || {
-    echo "依赖安装仍然失败，尝试清除缓存后重新安装";
-    npm cache clean --force;
-    npm install --no-optional;
-  }
-}
+npm install --no-optional
 
-# 安装TypeScript和类型定义
+# 确保TypeScript和类型定义可用
 echo "确保TypeScript和类型定义可用..."
-npm install typescript@5.8.3 --save
-npm install --save-dev @types/express @types/cors @types/node
+npm install typescript@5.8.3 --save-dev
+npm install --save-dev @types/express @types/cors @types/node @types/body-parser @types/ws @types/selenium-webdriver
 
 # 创建dist目录
 mkdir -p dist
@@ -85,7 +52,9 @@ npx tsc || {
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
     "sourceMap": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "src/test-export.ts", "src/standalone.ts"]
@@ -94,9 +63,6 @@ EOL
   mv tsconfig.temp.json tsconfig.json
   npx tsc
 }
-
-# 恢复原始tsconfig
-mv tsconfig.json.bak tsconfig.json
 
 # 检查编译结果
 if [ -f "./dist/index.js" ]; then
