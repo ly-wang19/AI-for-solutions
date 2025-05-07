@@ -449,7 +449,7 @@ export class AISearchService {
                 
                 try {
                     // 尝试所有可能的XPath
-                    let searchInput = null;
+                    let searchInput: WebElement | null = null;
                     let usedXPath = '';
                     
                     for (const xpath of alternativeInputXPaths) {
@@ -528,7 +528,7 @@ export class AISearchService {
                     await this.handlePossibleModalOrOverlay(driver);
                     
                     // 等待按钮加载
-                    const sendButton = await driver.wait(
+                    const sendButton: WebElement | null = await driver.wait(
                         until.elementLocated(By.xpath(buttonXPath)),
                         10000
                     );
@@ -718,7 +718,7 @@ export class AISearchService {
                         'textarea'
                     ];
                     
-                    let searchInput = null;
+                    let searchInput: WebElement | null = null;
                     for (const selector of possibleSelectors) {
                         try {
                             console.log(`尝试查找选择器: ${selector}`);
@@ -770,7 +770,7 @@ export class AISearchService {
                         'button.submit'
                     ];
                     
-                    let sendButton = null;
+                    let sendButton: WebElement | null = null;
                     for (const selector of possibleButtonSelectors) {
                         try {
                             const elements = await driver.findElements(By.css(selector));
