@@ -50,7 +50,7 @@ import axios from 'axios';
 import Navigation from './Navigation';
 
 // 环境变量配置
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (window.location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://ai-platform-api-wwfq.onrender.com:3001');
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (window.location.hostname === 'localhost' ? 'http://localhost:3001' : 'https://ai-platform-api-wwfq.onrender.com');
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY;
 
 // 工具函数
