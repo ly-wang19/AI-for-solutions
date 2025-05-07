@@ -78,6 +78,18 @@ const DEFAULT_CONFIG: CrawlerConfig = {
   skipDuplicateSpaRoutes: false
 };
 
+// 添加 Vue 相关的类型定义
+declare global {
+  interface Window {
+    __NUXT__: any;
+    $nuxt: any;
+    __vue__: any;
+    Vue: any;
+    $router: any;
+    app: any;
+  }
+}
+
 export class WebsiteCrawlerService {
   // 爬虫配置
   private config: CrawlerConfig;
@@ -507,24 +519,20 @@ export class WebsiteCrawlerService {
       
       // 查找是否基于Vue.js
       const isVue = await page.evaluate(() => {
-        // @ts-ignore - 访问可能存在的Vue全局对象
-        return window.__NUXT__ !== undefined || 
-               // @ts-ignore
-               window.$nuxt !== undefined || 
-               document.querySelector('[data-server-rendered]') !== null ||
-               // @ts-ignore
-               window.__vue__ !== undefined ||
-               // 检查Vue特有的标记
-               document.querySelector('[data-v-]') !== null || 
-               document.querySelector('.v-application') !== null ||
-               // 查找特定框架的标记
-               document.querySelector('#app') !== null || 
-               document.querySelector('#q-app') !== null ||
-               // 检查Vue的全局变量
-               // @ts-ignore
-               (typeof Vue !== 'undefined') ||
-               // @ts-ignore
-               (window.Vue !== undefined);
+        const hasNuxt = typeof window !== 'undefined' && window.__NUXT__ !== undefined;
+        const hasNuxtInstance = typeof window !== 'undefined' && window.$nuxt !== undefined;
+        const hasVueInstance = typeof window !== 'undefined' && window.__vue__ !== undefined;
+        const hasServerRendered = document.querySelector('[data-server-rendered]') !== null;
+        const hasVueComponent = document.querySelector('[data-v-]') !== null;
+        const hasVueApp = document.querySelector('.v-application') !== null;
+        const hasAppElement = document.querySelector('#app') !== null;
+        const hasQApp = document.querySelector('#q-app') !== null;
+        const hasVueGlobal = typeof (window as any).Vue !== 'undefined';
+        const hasWindowVue = typeof window !== 'undefined' && window.Vue !== undefined;
+        
+        return hasNuxt || hasNuxtInstance || hasServerRendered || hasVueInstance || 
+               hasVueComponent || hasVueApp || hasAppElement || hasQApp || 
+               hasVueGlobal || hasWindowVue;
       });
       
       const routes = new Set<string>();
@@ -609,33 +617,31 @@ export class WebsiteCrawlerService {
         const extractedRoutes: string[] = [];
         
         // 尝试从Vue Router实例中获取路由
-        // @ts-ignore - 访问Vue的全局对象
-        if (window.$nuxt && window.$nuxt.$router) {
-          // @ts-ignore
+        if (typeof window !== 'undefined' && window.$nuxt && window.$nuxt.$router) {
           const router = window.$nuxt.$router;
-          router.options.routes.forEach((route: any) => {
-            if (route.path) {
-              extractedRoutes.push(route.path);
-            }
-            // 处理嵌套路由
-            if (route.children) {
-              route.children.forEach((childRoute: any) => {
-                if (childRoute.path) {
-                  // 确保添加父路由路径
-                  const fullPath = route.path === '/' 
-                    ? childRoute.path 
-                    : `${route.path}/${childRoute.path.replace(/^\//, '')}`;
-                  extractedRoutes.push(fullPath);
-                }
-              });
-            }
-          });
+          if (router && router.options && router.options.routes) {
+            router.options.routes.forEach((route: any) => {
+              if (route.path) {
+                extractedRoutes.push(route.path);
+              }
+              // 处理嵌套路由
+              if (route.children) {
+                route.children.forEach((childRoute: any) => {
+                  if (childRoute.path) {
+                    // 确保添加父路由路径
+                    const fullPath = route.path === '/' 
+                      ? childRoute.path 
+                      : `${route.path}/${childRoute.path.replace(/^\//, '')}`;
+                    extractedRoutes.push(fullPath);
+                  }
+                });
+              }
+            });
+          }
         }
         
         // 尝试通过全局变量获取路由配置
-        // @ts-ignore - 访问Nuxt的全局对象
-        if (window.__NUXT__ && window.__NUXT__.state && window.__NUXT__.state.Router) {
-          // @ts-ignore
+        if (typeof window !== 'undefined' && window.__NUXT__ && window.__NUXT__.state && window.__NUXT__.state.Router) {
           const routerState = window.__NUXT__.state.Router;
           if (routerState.routes) {
             routerState.routes.forEach((route: any) => {
@@ -646,8 +652,15 @@ export class WebsiteCrawlerService {
           }
         }
         
-        // 尝试通过DOM元素的属性提取可能的路由
-        const routerLinks = Array.from(document.querySelectorAll('a[href^="/"], a[href^="#/"]'));
+        return Array.from(new Set(extractedRoutes));
+      });
+      
+      // 3. 提取 DOM 中的路由信息
+      const domRoutes = await page.evaluate(() => {
+        const extractedRoutes: string[] = [];
+        
+        // 提取路由链接
+        const routerLinks = document.querySelectorAll('a[href^="/"], a[href^="#/"]');
         routerLinks.forEach((link: Element) => {
           const href = link.getAttribute('href');
           if (href && (href.startsWith('/') || href.startsWith('#/'))) {
@@ -656,190 +669,53 @@ export class WebsiteCrawlerService {
         });
         
         // 寻找其他可能包含路由信息的元素
-        const allElements = Array.from(document.querySelectorAll('*'));
-        const routeAttrElements = allElements.filter(el => {
+        const allElements = document.querySelectorAll('*');
+        allElements.forEach((el: Element) => {
           const attrs = Array.from(el.attributes);
-          return attrs.some(attr => 
+          const hasRouteAttr = attrs.some(attr => 
             attr.name.includes('route') || 
             attr.name.includes('path') || 
             attr.value.includes('route') ||
             attr.value.match(/\{\s*path\s*:/));
+          
+          if (hasRouteAttr) {
+            attrs.forEach(attr => {
+              const matches = attr.value.match(/path\s*:\s*['"]([^'"]+)['"]/);
+              if (matches && matches[1]) {
+                extractedRoutes.push(matches[1]);
+              }
+            });
+          }
         });
         
-        // 提取更深层次的Vue路由配置，通常在初始化数据中
-        try {
-          const scriptTags = Array.from(document.querySelectorAll('script:not([src])'));
-          scriptTags.forEach(script => {
-            const content = script.textContent || '';
-            const routeMatches = content.match(/path\s*:\s*['"]([^'"]+)['"]/g);
-            if (routeMatches) {
-              routeMatches.forEach(match => {
-                const path = match.match(/path\s*:\s*['"]([^'"]+)['"]/)?.[1];
-                if (path) {
-                  extractedRoutes.push(path);
-                }
-              });
-            }
-          });
-        } catch (e) {
-          console.error('提取脚本标签中的路由失败', e);
-        }
+        // 提取脚本标签中的路由配置
+        const scriptTags = document.querySelectorAll('script:not([src])');
+        scriptTags.forEach((script: Element) => {
+          const content = script.textContent || '';
+          const routeMatches = content.match(/path\s*:\s*['"]([^'"]+)['"]/g);
+          if (routeMatches) {
+            routeMatches.forEach(match => {
+              const path = match.match(/path\s*:\s*['"]([^'"]+)['"]/)?.[1];
+              if (path) {
+                extractedRoutes.push(path);
+              }
+            });
+          }
+        });
         
         return Array.from(new Set(extractedRoutes));
       });
       
-      // 将提取的路由添加到集合中
-      vueRoutes.forEach(route => {
-        // 处理以#开头的路由
+      // 合并所有来源的路由
+      [...vueRoutes, ...domRoutes].forEach(route => {
         if (route.startsWith('#')) {
           routes.add(route);
         } else if (route.startsWith('/')) {
-          // 保留以/开头的路由，确保每一个路由都被处理
           routes.add(route);
         } else if (!route.includes('://')) {
-          // 非绝对URL且不以/开头的路由
           routes.add(`/${route}`);
         }
       });
-      
-      // 接下来，在页面上查找所有链接，特别是那些可能是SPA路由的链接
-      const hrefs = await page.evaluate(() => {
-        const links = Array.from(document.querySelectorAll('a[href]'));
-        return links.map(link => link.getAttribute('href')).filter(href => href !== null && href !== '') as string[];
-      });
-      
-      // 处理找到的链接
-      hrefs.forEach(href => {
-        try {
-          // 排除外部链接、邮件链接等
-          if (href.startsWith('http:') || href.startsWith('https:')) {
-            const url = new URL(href);
-            // 检查是否是同一域名下的链接
-            if (url.hostname === new URL(baseUrl).hostname) {
-              // 将路径和hash部分作为可能的SPA路由
-              const pathWithHash = url.pathname + url.hash;
-              if (pathWithHash && pathWithHash !== '/') {
-                routes.add(pathWithHash);
-              }
-            }
-          } else if (href.startsWith('/') || href.startsWith('#/') || href.startsWith('#!')) {
-            // 内部链接或前端路由
-            routes.add(href);
-          }
-        } catch (e) {
-          // 忽略无法解析的URL
-        }
-      });
-      
-      // 尝试模拟用户点击一些关键元素
-      const clickableElements = await page.$$('button, .nav-item, .menu-item, a[href^="#"]');
-      for (const element of clickableElements.slice(0, 10)) { // 限制点击次数
-        try {
-          await element.click();
-          // 使用page.evaluate替代waitForTimeout
-          await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 500)));
-          
-          // 获取当前URL
-          const currentUrl = await page.url();
-          const url = new URL(currentUrl);
-          if (url.hash && (url.hash.startsWith('#/') || url.hash.startsWith('#!'))) {
-            routes.add(url.hash);
-          }
-        } catch (e) {
-          // 忽略点击错误
-        }
-      }
-      
-      // 3. 模拟路由跳转
-      const typicalRoutes = [
-        '#/home', '#/about', '#/aboutus', '#/product', '#/products', 
-        '#/service', '#/services', '#/contact', '#/news', '#/team',
-        '#/', '/home', '/about', '/products', '/services', '/contact', 
-        '/news', '/team', '/careers', '/investors', '/join'
-      ];
-      
-      // 为常见路由添加中文版本
-      const chineseRoutes = [
-        '#/首页', '#/关于', '#/关于我们', '#/产品', '#/服务', '#/联系', 
-        '#/联系我们', '#/新闻', '#/团队', '#/招聘', '#/投资者',
-        '/首页', '/关于', '/关于我们', '/产品', '/服务', '/联系',
-        '/联系我们', '/新闻', '/团队', '/招聘', '/投资者'
-      ];
-      
-      // 合并所有可能的路由
-      const possibleRoutes = [...typicalRoutes, ...chineseRoutes];
-      
-      // 尝试执行这些路由跳转来检测更多路由
-      for (const routePath of possibleRoutes) {
-        try {
-          // 如果路由以#开头，使用location.hash更改
-          if (routePath.startsWith('#')) {
-            await page.evaluate((path) => {
-              window.location.hash = path;
-            }, routePath);
-          } else {
-            // 尝试使用Vue Router API导航
-            const success = await page.evaluate((path) => {
-              try {
-                // @ts-ignore
-                if (window.$router) {
-                  // @ts-ignore
-                  window.$router.push(path);
-                  return true;
-                }
-                // @ts-ignore
-                if (window.$nuxt && window.$nuxt.$router) {
-                  // @ts-ignore
-                  window.$nuxt.$router.push(path);
-                  return true;
-                }
-                return false;
-              } catch (e) {
-                console.error('路由跳转失败:', e);
-                return false;
-              }
-            }, routePath);
-            
-            if (!success) {
-              // 如果直接使用Router API失败，回退到修改URL
-              await page.evaluate((path) => {
-                try {
-                  // 尝试使用history API
-                  window.history.pushState({}, '', path);
-                } catch (e) {
-                  console.error('修改URL失败:', e);
-                }
-              }, routePath);
-            }
-          }
-          
-          // 等待可能的页面变化
-          await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)));
-          
-          // 获取当前URL和页面内容的路由信息
-          const currentInfo = await page.evaluate(() => {
-            return {
-              url: window.location.href,
-              // 检查是否有新内容显示
-              hasContent: document.body.innerText.length > 100
-            };
-          });
-          
-          // 如果是有效路由，添加到集合中
-          if (currentInfo.hasContent) {
-            const url = new URL(currentInfo.url);
-            if (url.hash) {
-              routes.add(url.hash);
-            }
-            if (url.pathname && url.pathname !== '/') {
-              routes.add(url.pathname);
-            }
-          }
-          
-        } catch (e) {
-          // 忽略单个路由处理的错误
-        }
-      }
       
     } catch (error) {
       console.error('提取Vue路由时出错:', error);
@@ -852,69 +728,70 @@ export class WebsiteCrawlerService {
   private async getVueRouterConfig(page: puppeteer.Page): Promise<string[]> {
     try {
       // 直接执行脚本来获取Vue路由配置
-      return await page.evaluate(() => {
-        const routes: string[] = [];
+      const routes = await page.evaluate(() => {
+        const extractedRoutes: string[] = [];
         
         // 直接访问Vue Router实例
         try {
-          // @ts-ignore
-          if (window.$router) {
-            // @ts-ignore
-            const router = window.$router;
-            if (router.options && router.options.routes) {
-              router.options.routes.forEach((route: any) => {
-                if (route.path) routes.push(route.path);
-                // 处理嵌套路由
-                if (route.children) {
-                  route.children.forEach((child: any) => {
-                    if (child.path) {
-                      const fullPath = route.path === '/' 
-                        ? child.path 
-                        : `${route.path}/${child.path.replace(/^\//, '')}`;
-                      routes.push(fullPath);
-                    }
-                  });
-                }
-              });
+          if (typeof window !== 'undefined') {
+            if (window.$router) {
+              const router = window.$router;
+              if (router.options && router.options.routes) {
+                router.options.routes.forEach((route: any) => {
+                  if (route.path) extractedRoutes.push(route.path);
+                  // 处理嵌套路由
+                  if (route.children) {
+                    route.children.forEach((child: any) => {
+                      if (child.path) {
+                        const fullPath = route.path === '/' 
+                          ? child.path 
+                          : `${route.path}/${child.path.replace(/^\//, '')}`;
+                        extractedRoutes.push(fullPath);
+                      }
+                    });
+                  }
+                });
+              }
+              
+              // 获取当前已定义的路由 - 适用于动态创建的路由
+              if (router.getRoutes) {
+                const definedRoutes = router.getRoutes();
+                definedRoutes.forEach((route: any) => {
+                  if (route.path) extractedRoutes.push(route.path);
+                });
+              }
             }
             
-            // 获取当前已定义的路由 - 适用于动态创建的路由
-            if (router.getRoutes) {
-              const definedRoutes = router.getRoutes();
-              definedRoutes.forEach((route: any) => {
-                if (route.path) routes.push(route.path);
-              });
-            }
-                    }
-                  } catch (e) {
-          console.error('获取Vue Router实例失败:', e);
-        }
-        
-        // 尝试获取常见的导航栏数据
-        try {
-          // 尝试访问菜单配置
-          // @ts-ignore
-          if (window.app && window.app.$options && window.app.$options.data) {
-            // @ts-ignore
-            const appData = window.app.$options.data();
-            if (appData && appData.menu) {
-              appData.menu.forEach((item: any) => {
-                if (item.path) routes.push(item.path);
-                if (item.children) {
-                  item.children.forEach((child: any) => {
-                    if (child.path) routes.push(child.path);
-                  });
-                }
-              });
+            // 尝试获取常见的导航栏数据
+            if (window.app && window.app.$options && window.app.$options.data) {
+              const appData = window.app.$options.data();
+              if (appData && appData.menu) {
+                appData.menu.forEach((item: any) => {
+                  if (item.path) extractedRoutes.push(item.path);
+                  if (item.children) {
+                    item.children.forEach((child: any) => {
+                      if (child.path) extractedRoutes.push(child.path);
+                    });
+                  }
+                });
+              }
             }
           }
         } catch (e) {
-          console.error('获取菜单配置失败:', e);
+          console.error('获取Vue Router实例失败:', e);
         }
         
-        // 尝试搜索所有脚本中的路由定义
+        return Array.from(new Set(extractedRoutes));
+      });
+      
+      // 提取 DOM 中的路由信息
+      const domRoutes = await page.evaluate(() => {
+        const extractedRoutes: string[] = [];
+        
         try {
-          document.querySelectorAll('script').forEach((script) => {
+          // 尝试搜索所有脚本中的路由定义
+          const scripts = document.querySelectorAll('script');
+          scripts.forEach((script: Element) => {
             const content = script.textContent || '';
             if (content.includes('routes') || content.includes('path:')) {
               // 提取路径定义
@@ -922,296 +799,40 @@ export class WebsiteCrawlerService {
               if (pathMatches) {
                 pathMatches.forEach((match) => {
                   const path = match.match(/path\s*:\s*['"]([^'"]+)['"]/)?.[1];
-                  if (path) routes.push(path);
+                  if (path) extractedRoutes.push(path);
                 });
               }
             }
           });
-        } catch (e) {
-          console.error('解析脚本内容失败:', e);
-        }
-        
-        // 通过history路由模式查找
-        if (routes.length === 0) {
-          document.querySelectorAll('a[href^="/"]').forEach((link) => {
+          
+          // 通过history路由模式查找
+          const historyLinks = document.querySelectorAll('a[href^="/"]');
+          historyLinks.forEach((link: Element) => {
             const href = link.getAttribute('href');
             if (href && !href.includes('.')) { // 排除静态资源链接
-              routes.push(href);
+              extractedRoutes.push(href);
             }
           });
+          
+          // 通过hash路由模式查找
+          const hashLinks = document.querySelectorAll('a[href^="#/"]');
+          hashLinks.forEach((link: Element) => {
+            const href = link.getAttribute('href');
+            if (href) {
+              extractedRoutes.push(href);
+            }
+          });
+        } catch (e) {
+          console.error('解析DOM中的路由失败:', e);
         }
         
-        // 通过hash路由模式查找
-        document.querySelectorAll('a[href^="#/"]').forEach((link) => {
-          const href = link.getAttribute('href');
-          if (href) {
-            routes.push(href);
-          }
-        });
-        
-        return Array.from(new Set(routes)); // 去重
+        return Array.from(new Set(extractedRoutes));
       });
+      
+      return [...routes, ...domRoutes];
     } catch (error) {
       console.error('获取Vue路由配置失败:', error);
       return [];
-    }
-  }
-  
-  /**
-   * 使用Puppeteer爬取页面，适用于SPA应用
-   * @param url 页面URL
-   * @param depth 爬取深度
-   * @param pageType 可选的页面类型
-   */
-  private async crawlWithPuppeteer(url: string, depth: number, pageType?: PageInfo['type']): Promise<void> {
-    if (!this.browser || this.pages.length >= this.config.maxPages!) return;
-    
-    // 规范化URL以防重复爬取
-    url = this.normalizeUrl(url);
-    
-    // 防止重复爬取和超出深度限制 - 修改：不使用crawledSpaRoutes
-    if (this.visitedUrls.has(url) || depth > this.config.maxDepth!) {
-      return;
-    }
-    
-    // 先标记为已访问，避免并发情况下多次爬取同一页面
-    this.visitedUrls.add(url);
-    // 修改：不记录到crawledSpaRoutes中
-    // this.crawledSpaRoutes.add(url);
-    
-    console.log(`使用Puppeteer爬取页面: ${url} (深度: ${depth})`);
-    
-    // 添加重试机制
-    let retries = 0;
-    const MAX_RETRIES = 3;
-    
-    while (retries <= MAX_RETRIES) {
-      let browserPage = null;
-      
-      try {
-        // 创建新页面
-        browserPage = await this.browser.newPage();
-        
-        // 设置视窗大小，使用更大的尺寸以查看更多内容
-        await browserPage.setViewport({ width: 1920, height: 1080 });
-        
-        // 提高默认超时设置
-        const navigationTimeout = this.config.puppeteerTimeout || 30000;
-        browserPage.setDefaultNavigationTimeout(navigationTimeout);
-        
-        // 拦截资源请求，跳过图片、字体等资源加载加快速度
-        await browserPage.setRequestInterception(true);
-        browserPage.on('request', (req) => {
-          const resourceType = req.resourceType();
-          if (['image', 'font', 'media'].includes(resourceType)) {
-            req.abort();
-          } else {
-            req.continue();
-          }
-        });
-        
-        // 监听控制台消息，帮助调试
-        browserPage.on('console', msg => {
-          if (msg.type() === 'error') {
-            console.log(`页面控制台错误 (${url}):`, msg.text());
-          }
-        });
-        
-        // 检查是否是SPA路由
-        const isSpaRoute = url.includes('#/') || url.includes('#!');
-        
-        // 对SPA路由的特殊处理
-        if (isSpaRoute) {
-          // 分离基础URL和路由路径
-          const urlParts = url.split('#');
-          const baseUrlPart = urlParts[0];
-          const routePart = '#' + urlParts[1];
-          
-          // 先导航到基础URL
-          await browserPage.goto(baseUrlPart, { 
-            waitUntil: 'networkidle2', 
-            timeout: navigationTimeout 
-          });
-          
-          // 等待页面加载
-          await browserPage.waitForSelector(this.config.puppeteerWaitForSelector || 'body', { 
-            timeout: navigationTimeout 
-          });
-          
-          // 直接修改页面URL切换到目标路由
-          await browserPage.evaluate((route) => {
-            window.location.hash = route.substring(1); // 移除#符号
-          }, routePart);
-          
-          // 等待路由变化后的内容加载
-          await new Promise(r => setTimeout(r, 3000));
-        } else {
-          // 普通页面的导航
-          await browserPage.goto(url, { 
-            waitUntil: 'networkidle2',
-            timeout: navigationTimeout
-          });
-        }
-        
-        // 等待页面内容加载
-        await browserPage.waitForSelector(this.config.puppeteerWaitForSelector || 'body', { 
-          timeout: navigationTimeout
-        });
-        
-        // 获取页面内容
-        const title = await browserPage.title();
-        const content = await browserPage.content();
-        
-        // 使用cheerio分析内容
-        const $ = cheerio.load(content);
-        
-        // 提取页面主要内容
-        const mainContent = this.extractMainContent($);
-        
-        // 确定页面类型
-        const detectedPageType = pageType || this.getPageType(url, title, $);
-        
-        // 提取元数据
-        const metadata = this.extractMetadata($);
-        
-        // 提取页面标题结构
-        const headings = {
-          h1: $('h1').get().map(el => $(el).text().trim()),
-          h2: $('h2').get().map(el => $(el).text().trim()),
-          h3: $('h3').get().map(el => $(el).text().trim())
-        };
-        
-        // 提取链接和可下载资源
-        const links = this.extractLinks($, url);
-        const downloadUrls = this.extractDownloadUrls($, url);
-        
-        // 额外提取SPA路由
-        const spaLinks: string[] = [];
-        
-        // 查找页面中的SPA链接
-        $('a[href^="#/"], a[href^="#!"]').get().forEach(element => {
-          const href = element.attribs['href'];
-          if (href) {
-            const fullRoute = `${this.baseUrl}${href}`;
-            spaLinks.push(fullRoute);
-          }
-        });
-        
-        // 从页面中提取Vue路由链接
-        const vueLinks = await browserPage.evaluate(() => {
-          const links: string[] = [];
-          try {
-            // 尝试查找Vue router-link组件
-            const routerLinks = document.querySelectorAll('router-link, [role="routerlink"], a[href^="#/"], a[href^="#!"]');
-            
-            routerLinks.forEach(link => {
-              const href = link.getAttribute('href');
-              const to = link.getAttribute('to');
-              
-              if (href && (href.startsWith('#/') || href.startsWith('#!'))) {
-                links.push(href);
-              } else if (to) {
-                if (!to.startsWith('/')) {
-                  links.push('#/' + to);
-                } else {
-                  links.push('#' + to);
-                }
-              }
-            });
-          } catch (e) {
-            // 忽略错误
-          }
-          
-          return links;
-        });
-        
-        // 添加Vue路由链接
-        vueLinks.forEach(link => {
-          const fullLink = link.startsWith('#') ? `${this.baseUrl}${link}` : `${this.baseUrl}#${link}`;
-          spaLinks.push(fullLink);
-        });
-        
-        // 只有内容不为空时才保存页面
-        if (mainContent && mainContent.trim().length > 50) {
-          // 存储页面信息
-          this.pages.push({
-            url,
-            title,
-            content: mainContent,
-            type: detectedPageType,
-            metadata,
-            headings,
-            links: [...links, ...spaLinks],
-            downloadUrls
-          });
-        }
-        
-        // 关闭页面
-        await browserPage.close();
-        
-        // 处理新发现的SPA路由 - 在该方法内也需要修改过滤逻辑
-        if (depth < this.config.maxDepth! && this.pages.length < this.config.maxPages!) {
-          // 修改：不使用crawledSpaRoutes进行过滤，只检查visitedUrls
-          const newSpaRoutes = spaLinks.filter(link => !this.visitedUrls.has(link));
-          
-          if (newSpaRoutes.length > 0) {
-            // 修改：不限制每页处理的新SPA路由数量
-            // const maxNewRoutes = Math.min(8, newSpaRoutes.length);
-            // for (let i = 0; i < maxNewRoutes; i++) {
-            for (let i = 0; i < newSpaRoutes.length; i++) {
-              if (this.pages.length < this.config.maxPages!) {
-                await this.crawlWithPuppeteer(newSpaRoutes[i], depth + 1);
-              }
-            }
-          }
-        }
-        
-        // 如果成功，跳出重试循环
-        break;
-        
-      } catch (error) {
-        retries++;
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        console.error(`Puppeteer爬取失败 (第${retries}次尝试): ${url}`, errorMessage);
-        
-        // 如果是超时错误，下次尝试增加更多时间
-        if (errorMessage.includes('timeout') && browserPage) {
-          const increasedTimeout = (this.config.puppeteerTimeout || 30000) + (10000 * retries);
-          browserPage.setDefaultNavigationTimeout(increasedTimeout);
-        }
-        
-        // 等待一段时间再重试
-        if (retries <= MAX_RETRIES) {
-          const waitTime = 2000 * retries; // 逐步增加等待时间
-          await new Promise(r => setTimeout(r, waitTime));
-        }
-        
-        // 关闭页面（如果存在）
-        if (browserPage) {
-          try {
-            await browserPage.close();
-          } catch (e) {
-            // 忽略关闭页面时的错误
-          }
-        }
-        
-        // 如果已经达到最大重试次数，避免后续再次尝试
-        if (retries > MAX_RETRIES) {
-          // 对于重要的页面类型，即使失败也添加基本信息
-          if (['about', 'product', 'contact', 'team'].includes(pageType || this.guessPageTypeFromUrl(url))) {
-            this.pages.push({
-              url,
-              title: url.includes('about') ? '关于我们' : url.includes('product') ? '产品' : url.includes('contact') ? '联系我们' : '团队',
-              content: `无法完全爬取该页面内容: ${url}`,
-              type: (pageType || this.guessPageTypeFromUrl(url)) as PageInfo['type'],
-              metadata: { description: '', keywords: [], images: [] },
-              headings: { h1: [], h2: [], h3: [] },
-              links: [],
-              downloadUrls: []
-            });
-          }
-        }
-      }
     }
   }
   
@@ -2165,6 +1786,133 @@ export class WebsiteCrawlerService {
     } catch (error) {
       console.warn('无法解析相对URL:', href, error);
       return null;
+    }
+  }
+
+  /**
+   * 使用Puppeteer爬取页面，适用于SPA应用
+   * @param url 页面URL
+   * @param depth 爬取深度
+   * @param pageType 可选的页面类型
+   */
+  private async crawlWithPuppeteer(url: string, depth: number, pageType?: PageInfo['type']): Promise<void> {
+    if (!this.browser || this.pages.length >= this.config.maxPages!) return;
+    
+    // 规范化URL以防重复爬取
+    url = this.normalizeUrl(url);
+    
+    // 防止重复爬取和超出深度限制
+    if (this.visitedUrls.has(url) || depth > this.config.maxDepth!) {
+      return;
+    }
+    
+    // 先标记为已访问，避免并发情况下多次爬取同一页面
+    this.visitedUrls.add(url);
+    
+    console.log(`使用Puppeteer爬取页面: ${url} (深度: ${depth})`);
+    
+    let browserPage: puppeteer.Page | null = null;
+    
+    try {
+      // 创建新页面
+      browserPage = await this.browser.newPage();
+      
+      // 设置视窗大小
+      await browserPage.setViewport({ width: 1920, height: 1080 });
+      
+      // 设置超时
+      const navigationTimeout = this.config.puppeteerTimeout || 30000;
+      browserPage.setDefaultNavigationTimeout(navigationTimeout);
+      
+      // 拦截资源请求
+      await browserPage.setRequestInterception(true);
+      browserPage.on('request', (req) => {
+        const resourceType = req.resourceType();
+        if (['image', 'font', 'media'].includes(resourceType)) {
+          req.abort();
+        } else {
+          req.continue();
+        }
+      });
+      
+      // 导航到页面
+      await browserPage.goto(url, { 
+        waitUntil: 'networkidle2',
+        timeout: navigationTimeout
+      });
+      
+      // 等待页面内容加载
+      await browserPage.waitForSelector(this.config.puppeteerWaitForSelector || 'body', { 
+        timeout: navigationTimeout
+      });
+      
+      // 获取页面内容
+      const title = await browserPage.title();
+      const content = await browserPage.content();
+      
+      // 使用cheerio分析内容
+      const $ = cheerio.load(content);
+      
+      // 提取页面主要内容
+      const mainContent = this.extractMainContent($);
+      
+      // 确定页面类型
+      const detectedPageType = pageType || this.getPageType(url, title, $);
+      
+      // 提取元数据
+      const metadata = this.extractMetadata($);
+      
+      // 提取页面标题结构
+      const headings = {
+        h1: $('h1').get().map(el => $(el).text().trim()),
+        h2: $('h2').get().map(el => $(el).text().trim()),
+        h3: $('h3').get().map(el => $(el).text().trim())
+      };
+      
+      // 提取链接和可下载资源
+      const links = this.extractLinks($, url);
+      const downloadUrls = this.extractDownloadUrls($, url);
+      
+      // 只有内容不为空时才保存页面
+      if (mainContent && mainContent.trim().length > 50) {
+        // 存储页面信息
+        this.pages.push({
+          url,
+          title,
+          content: mainContent,
+          type: detectedPageType,
+          metadata,
+          headings,
+          links,
+          downloadUrls
+        });
+      }
+      
+      // 关闭页面
+      await browserPage.close();
+      
+      // 处理新发现的链接
+      if (depth < this.config.maxDepth! && this.pages.length < this.config.maxPages!) {
+        const newLinks = links.filter(link => !this.visitedUrls.has(link));
+        
+        for (const link of newLinks) {
+          if (this.pages.length < this.config.maxPages!) {
+            await this.crawlWithPuppeteer(link, depth + 1);
+          }
+        }
+      }
+      
+    } catch (error) {
+      console.error(`Puppeteer爬取失败: ${url}`, error);
+      
+      // 关闭页面（如果存在）
+      if (browserPage) {
+        try {
+          await browserPage.close();
+        } catch (e) {
+          // 忽略关闭页面时的错误
+        }
+      }
     }
   }
 }
