@@ -94,52 +94,72 @@ const calculateCredibilityScore = (result: GoogleSearchResult): number => {
 // API 服务
 const api = {
   googleSearch: async (query: string): Promise<GoogleSearchResult[]> => {
-    try {
-      // 添加时间限定和最新数据的关键词
-      const currentYear = new Date().getFullYear();
-      const searchQuery = `${query} ${currentYear} 最新数据 最新报告 最新统计`;
-      
-      const response = await axios.post<SerperResponse>(`${API_BASE_URL}/api/scrape/serper`, { 
-        q: searchQuery,
-        gl: 'cn',
-        hl: 'zh-cn',
-        num: 10,
-        // 添加时间过滤参数
-        // tbs: 'qdr:m',  // 限制为最近一个月的结果
-        sort: 'date'   // 按日期排序
-      });
+    const maxRetries = 3;
+    let retryCount = 0;
 
-      // 过滤和处理搜索结果
-      const results = response.data.organic || [];
-      return results
-        .filter(result => {
-          // 过滤掉不包含年份或日期的结果
-          const hasYear = result.snippet.match(/202[0-9]/);
-          const hasDate = result.snippet.match(/\d{1,2}月|\d{1,2}日/);
-          return hasYear || hasDate;
-        })
-        .map(result => ({
-          ...result,
-          // 提取和标准化日期信息
-          date: extractDateFromSnippet(result.snippet),
-          // 添加数据可信度评分
-          credibilityScore: calculateCredibilityScore(result)
-        }))
-        .sort((a: any, b: any) => {
-          // 优先按日期排序，其次按可信度排序
-          if (a.date && b.date) {
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
+    while (retryCount < maxRetries) {
+      try {
+        // 添加时间限定和最新数据的关键词
+        const currentYear = new Date().getFullYear();
+        const searchQuery = `${query} ${currentYear} 最新数据 最新报告 最新统计`;
+        
+        const response = await axios.post<SerperResponse>(`${API_BASE_URL}/api/scrape/serper`, { 
+          q: searchQuery,
+          gl: 'cn',
+          hl: 'zh-cn',
+          num: 10,
+          sort: 'date'
+        }, {
+          timeout: 10000, // 10秒超时
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
           }
-          return b.credibilityScore - a.credibilityScore;
-        })
-        .slice(0, 5); // 只保留最相关的5条结果
-    } catch (error: any) {
-      console.error('谷歌搜索失败:', error);
-      if (error.code === 'ERR_NETWORK') {
-        throw new Error('网络连接失败，请检查服务器是否正在运行');
+        });
+
+        // 过滤和处理搜索结果
+        const results = response.data.organic || [];
+        return results
+          .filter(result => {
+            const hasYear = result.snippet.match(/202[0-9]/);
+            const hasDate = result.snippet.match(/\d{1,2}月|\d{1,2}日/);
+            return hasYear || hasDate;
+          })
+          .map(result => ({
+            ...result,
+            date: extractDateFromSnippet(result.snippet),
+            credibilityScore: calculateCredibilityScore(result)
+          }))
+          .sort((a: any, b: any) => {
+            if (a.date && b.date) {
+              return new Date(b.date).getTime() - new Date(a.date).getTime();
+            }
+            return b.credibilityScore - a.credibilityScore;
+          })
+          .slice(0, 5);
+      } catch (error: any) {
+        console.error(`搜索尝试 ${retryCount + 1} 失败:`, error);
+        
+        if (error.code === 'ERR_NETWORK') {
+          if (retryCount < maxRetries - 1) {
+            retryCount++;
+            // 指数退避重试
+            await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 1000));
+            continue;
+          }
+          throw new Error('无法连接到服务器，请稍后重试');
+        }
+        
+        if (error.response) {
+          // 服务器返回了错误状态码
+          throw new Error(`服务器错误: ${error.response.status} - ${error.response.data?.message || '未知错误'}`);
+        }
+        
+        throw error;
       }
-      throw error;
     }
+    
+    throw new Error('搜索失败，请稍后重试');
   },
   
   deepseekAnalysis: async (prompt: string) => {
