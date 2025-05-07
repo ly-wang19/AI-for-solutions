@@ -8,7 +8,6 @@ ls -la
 
 # 设置错误处理
 set -e
-trap 'echo "构建过程中出错，请检查日志"; exit 1' ERR
 
 # 检查Node.js版本
 echo "Node.js版本: $(node -v)"
@@ -19,13 +18,12 @@ echo "创建临时的tsconfig.json，排除standalone.ts..."
 cat > tsconfig.temp.json << EOL
 {
   "compilerOptions": {
-    "target": "ES2018",
+    "target": "ES2020",
     "module": "CommonJS",
-    "lib": ["ES2018"],
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "outDir": "./dist",
     "rootDir": "./src",
-    "strict": false,
-    "noImplicitAny": false,
+    "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
@@ -34,7 +32,8 @@ cat > tsconfig.temp.json << EOL
     "moduleResolution": "node",
     "sourceMap": true,
     "resolveJsonModule": true,
-    "ignoreDeprecations": "5.0"
+    "jsx": "preserve",
+    "declaration": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "src/test-export.ts", "src/standalone.ts"]
@@ -48,12 +47,19 @@ mv tsconfig.temp.json tsconfig.json
 
 # 安装依赖
 echo "安装依赖..."
-npm install || { echo "依赖安装失败，尝试使用--no-optional标志"; npm install --no-optional; }
+npm install || { 
+  echo "依赖安装失败，尝试使用--no-optional标志"; 
+  npm install --no-optional || {
+    echo "依赖安装仍然失败，尝试清除缓存后重新安装";
+    npm cache clean --force;
+    npm install --no-optional;
+  }
+}
 
-# 安装TypeScript
-echo "确保TypeScript可用..."
+# 安装TypeScript和类型定义
+echo "确保TypeScript和类型定义可用..."
 npm install typescript@5.8.3 --save
-npm install --save-dev @types/express @types/cors
+npm install --save-dev @types/express @types/cors @types/node
 
 # 创建dist目录
 mkdir -p dist
@@ -61,7 +67,33 @@ echo "确保dist目录存在"
 
 # 运行编译
 echo "运行编译..."
-npx tsc || echo "编译失败，但将继续构建过程"
+npx tsc || {
+  echo "编译失败，尝试使用备用编译配置..."
+  # 使用更宽松的配置重试
+  cat > tsconfig.temp.json << EOL
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": false,
+    "noImplicitAny": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "sourceMap": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "src/test-export.ts", "src/standalone.ts"]
+}
+EOL
+  mv tsconfig.temp.json tsconfig.json
+  npx tsc
+}
 
 # 恢复原始tsconfig
 mv tsconfig.json.bak tsconfig.json
@@ -70,7 +102,7 @@ mv tsconfig.json.bak tsconfig.json
 if [ -f "./dist/index.js" ]; then
   echo "编译成功，创建了dist/index.js"
 else
-  echo "警告：未找到dist/index.js，可能使用了备用编译"
+  echo "警告：未找到dist/index.js，创建备用服务..."
   
   # 创建最小的index.js作为备用
   echo "创建最小的index.js作为应急措施..."
