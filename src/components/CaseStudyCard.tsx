@@ -1,12 +1,16 @@
+import React from 'react';
 import { 
   Card, 
   CardContent, 
   Typography, 
   Box,
   Chip,
-  Stack
+  Stack,
+  Button,
+  ButtonGroup
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import LaunchIcon from '@mui/icons-material/Launch';
 
 interface CaseStudy {
   id: number;
@@ -14,6 +18,11 @@ interface CaseStudy {
   industry: string;
   solution: string;
   results: string;
+  link?: string;
+  links?: {
+    doctor?: string;
+    patient?: string;
+  };
 }
 
 interface Props {
@@ -107,6 +116,39 @@ const CaseStudyCard: React.FC<Props> = ({ caseStudy }) => {
           >
             {caseStudy.results}
           </Typography>
+
+          {caseStudy.link && (
+            <Button
+              variant="outlined"
+              color="primary"
+              endIcon={<LaunchIcon />}
+              onClick={() => window.open(caseStudy.link, '_blank')}
+              sx={{ mt: 2 }}
+            >
+              访问案例
+            </Button>
+          )}
+
+          {caseStudy.links && (
+            <ButtonGroup variant="outlined" color="primary" sx={{ mt: 2 }}>
+              {caseStudy.links.doctor && (
+                <Button
+                  endIcon={<LaunchIcon />}
+                  onClick={() => window.open(caseStudy.links?.doctor, '_blank')}
+                >
+                  医生端
+                </Button>
+              )}
+              {caseStudy.links.patient && (
+                <Button
+                  endIcon={<LaunchIcon />}
+                  onClick={() => window.open(caseStudy.links?.patient, '_blank')}
+                >
+                  病人端
+                </Button>
+              )}
+            </ButtonGroup>
+          )}
         </Stack>
       </CardContent>
     </StyledCard>
