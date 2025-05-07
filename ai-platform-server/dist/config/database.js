@@ -25,9 +25,10 @@ exports.AppDataSource = new typeorm_1.DataSource({
     username: DB_USER,
     password: DB_PASSWORD,
     database: DB_NAME,
-    synchronize: true, // 开发环境使用，生产环境请设置为false
+    synchronize: true,
     logging: true,
     entities: [Company_1.Company, AIRecommendation_1.AIRecommendation],
     subscribers: [],
     migrations: [],
 });
+//# sourceMappingURL=database.js.map

@@ -39,3 +39,4 @@ const validateCompanyData = (req, res, next) => {
     next();
 };
 exports.validateCompanyData = validateCompanyData;
+//# sourceMappingURL=validateCompanyData.js.map

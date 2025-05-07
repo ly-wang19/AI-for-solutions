@@ -22,7 +22,6 @@ let Company = class Company {
         this.executives = [];
     }
 };
-exports.Company = Company;
 __decorate([
     (0, typeorm_1.PrimaryGeneratedColumn)(),
     __metadata("design:type", Number)
@@ -99,7 +98,9 @@ __decorate([
     (0, typeorm_1.UpdateDateColumn)(),
     __metadata("design:type", Date)
 ], Company.prototype, "updatedAt", void 0);
-exports.Company = Company = __decorate([
+Company = __decorate([
     (0, typeorm_1.Entity)('companies'),
     __metadata("design:paramtypes", [])
 ], Company);
+exports.Company = Company;
+//# sourceMappingURL=Company.js.map

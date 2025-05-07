@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -21,7 +12,7 @@ const router = (0, express_1.Router)();
 let crawlerInProgress = false;
 const crawlerQueue = [];
 // 处理爬虫队列
-const processCrawlerQueue = () => __awaiter(void 0, void 0, void 0, function* () {
+const processCrawlerQueue = async () => {
     if (crawlerInProgress || crawlerQueue.length === 0)
         return;
     crawlerInProgress = true;
@@ -32,7 +23,7 @@ const processCrawlerQueue = () => __awaiter(void 0, void 0, void 0, function* ()
     }
     try {
         console.log(`开始处理队列中的爬虫任务: ${next.url}`);
-        const results = yield WebsiteCrawlerService_1.default.crawl(next.url, next.companyName || '', next.config);
+        const results = await WebsiteCrawlerService_1.default.crawl(next.url, next.companyName || '', next.config);
         next.resolve(results);
     }
     catch (error) {
@@ -44,7 +35,7 @@ const processCrawlerQueue = () => __awaiter(void 0, void 0, void 0, function* ()
         // 处理队列中的下一个任务
         setTimeout(processCrawlerQueue, 1000);
     }
-});
+};
 // 将爬虫任务添加到队列
 const enqueueCrawlerTask = (url, companyName = '', config = {}) => {
     return new Promise((resolve, reject) => {
@@ -58,14 +49,14 @@ const SERPER_API_KEY = process.env.SERPER_API_KEY || 'b27fc0d9f8c15ac9af3af27e0d
 const SERPER_API_URL = 'https://google.serper.dev/search';
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || 'sk-e5e01e96a116406f8107e402a3da13ff';
 // 百度百科爬虫路由
-router.get('/baidu/:name', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/baidu/:name', async (req, res) => {
     const scraperService = new ScraperService_1.ScraperService(); // 为每个请求创建新的实例
     try {
         const { name } = req.params;
         console.log(`开始抓取百度百科: ${name}`);
         // 初始化爬虫服务
-        yield scraperService.initDriver();
-        const content = yield scraperService.scrapeBaiduBaike(name);
+        await scraperService.initDriver();
+        const content = await scraperService.scrapeBaiduBaike(name);
         console.log(`百度百科抓取成功，内容长度: ${content.length}`);
         res.json({
             success: true,
@@ -88,22 +79,22 @@ router.get('/baidu/:name', (req, res) => __awaiter(void 0, void 0, void 0, funct
     }
     finally {
         try {
-            yield scraperService.close();
+            await scraperService.close();
         }
         catch (e) {
             console.error('关闭爬虫服务失败:', e);
         }
     }
-}));
+});
 // 维基百科爬虫路由
-router.get('/wiki/:name', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/wiki/:name', async (req, res) => {
     const scraperService = new ScraperService_1.ScraperService(); // 为每个请求创建新的实例
     try {
         const { name } = req.params;
         console.log(`开始抓取维基百科: ${name}`);
         // 初始化爬虫服务
-        yield scraperService.initDriver();
-        const content = yield scraperService.scrapeWikipedia(name);
+        await scraperService.initDriver();
+        const content = await scraperService.scrapeWikipedia(name);
         console.log(`维基百科抓取成功，内容长度: ${content.length}`);
         res.json({
             success: true,
@@ -126,19 +117,19 @@ router.get('/wiki/:name', (req, res) => __awaiter(void 0, void 0, void 0, functi
     }
     finally {
         try {
-            yield scraperService.close();
+            await scraperService.close();
         }
         catch (e) {
             console.error('关闭爬虫服务失败:', e);
         }
     }
-}));
+});
 // 添加百度百科爬取路由
-router.get('/baike/:name', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/baike/:name', async (req, res) => {
     try {
         console.log(`开始爬取百度百科: ${req.params.name}`);
         const scraperService = new ScraperService_1.ScraperService();
-        const result = yield scraperService.scrapeBaike(req.params.name);
+        const result = await scraperService.scrapeBaike(req.params.name);
         res.json({ content: result });
     }
     catch (error) {
@@ -150,9 +141,9 @@ router.get('/baike/:name', (req, res) => __awaiter(void 0, void 0, void 0, funct
             res.status(500).json({ error: '未知错误' });
         }
     }
-}));
+});
 // 添加Serper API代理路由
-router.post('/serper', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/serper', async (req, res) => {
     try {
         const { q, gl, hl, num, searchType } = req.body;
         if (!q) {
@@ -168,7 +159,13 @@ router.post('/serper', (req, res) => __awaiter(void 0, void 0, void 0, function*
             apiUrl = SERPER_API_URL + '/images';
         }
         // 调用Serper API
-        const response = yield axios_1.default.post(apiUrl, Object.assign({ q, gl: gl || 'cn', hl: hl || 'zh-cn', num: num || 5 }, (searchType && { searchType })), {
+        const response = await axios_1.default.post(apiUrl, {
+            q,
+            gl: gl || 'cn',
+            hl: hl || 'zh-cn',
+            num: num || 5,
+            ...(searchType && { searchType })
+        }, {
             headers: {
                 'X-API-KEY': SERPER_API_KEY,
                 'Content-Type': 'application/json'
@@ -206,10 +203,9 @@ router.post('/serper', (req, res) => __awaiter(void 0, void 0, void 0, function*
             relatedQuestions: []
         });
     }
-}));
+});
 // 公司网站识别路由
-router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
+router.post('/company/website', async (req, res) => {
     try {
         const { companyName } = req.body;
         if (!companyName) {
@@ -220,7 +216,7 @@ router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, 
         }
         console.log(`开始查找公司官网: ${companyName}`);
         // 调用Serper API搜索公司官网
-        const response = yield axios_1.default.post(SERPER_API_URL, {
+        const response = await axios_1.default.post(SERPER_API_URL, {
             q: `${companyName} 官网`,
             gl: 'cn',
             hl: 'zh-cn',
@@ -234,11 +230,10 @@ router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, 
         });
         // 提取第一个有效结果的链接作为官网
         let websiteUrl = '';
-        if (((_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.organic) === null || _b === void 0 ? void 0 : _b.length) > 0) {
+        if (response.data?.organic?.length > 0) {
             // 过滤掉百科、知乎等非官网链接
             const filteredResults = response.data.organic.filter((result) => {
-                var _a;
-                const link = ((_a = result.link) === null || _a === void 0 ? void 0 : _a.toLowerCase()) || '';
+                const link = result.link?.toLowerCase() || '';
                 return !link.includes('baike.baidu.com') &&
                     !link.includes('wikipedia.org') &&
                     !link.includes('zhihu.com') &&
@@ -271,9 +266,9 @@ router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, 
             message: error.message
         });
     }
-}));
+});
 // 网站爬虫路由
-router.post('/website', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/website', async (req, res) => {
     try {
         const { url, companyName, config } = req.body;
         if (!url) {
@@ -285,10 +280,16 @@ router.post('/website', (req, res) => __awaiter(void 0, void 0, void 0, function
         }
         console.log(`开始爬取网站: ${url}, 公司: ${companyName || '未指定'}`);
         // 爬取网站 - 修改：添加默认SPA处理支持
-        const enhancedConfig = Object.assign(Object.assign({}, config), { usePuppeteer: (config === null || config === void 0 ? void 0 : config.usePuppeteer) !== false, puppeteerTimeout: (config === null || config === void 0 ? void 0 : config.puppeteerTimeout) || 30000, maxPages: (config === null || config === void 0 ? void 0 : config.maxPages) || 200, maxDepth: (config === null || config === void 0 ? void 0 : config.maxDepth) || 3, concurrentRequests: (config === null || config === void 0 ? void 0 : config.concurrentRequests) || 3 // 控制并发请求数
-         });
+        const enhancedConfig = {
+            ...config,
+            usePuppeteer: config?.usePuppeteer !== false,
+            puppeteerTimeout: config?.puppeteerTimeout || 30000,
+            maxPages: config?.maxPages || 200,
+            maxDepth: config?.maxDepth || 3,
+            concurrentRequests: config?.concurrentRequests || 3 // 控制并发请求数
+        };
         const startTime = Date.now();
-        const results = yield enqueueCrawlerTask(url, companyName, enhancedConfig);
+        const results = await enqueueCrawlerTask(url, companyName, enhancedConfig);
         // 对结果按 url 去重
         const uniqueMap = new Map();
         results.forEach(page => uniqueMap.set(page.url, page));
@@ -321,9 +322,9 @@ router.post('/website', (req, res) => __awaiter(void 0, void 0, void 0, function
             data: null
         });
     }
-}));
+});
 // 直接爬取网站路由 - 强化版
-router.post('/website/direct', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/website/direct', async (req, res) => {
     try {
         const { url, companyName, config } = req.body;
         if (!url) {
@@ -335,11 +336,19 @@ router.post('/website/direct', (req, res) => __awaiter(void 0, void 0, void 0, f
         }
         console.log(`开始直接爬取网站(强化版): ${url}, 公司: ${companyName || '未指定'}`);
         // 确保配置使用Puppeteer
-        const enhancedConfig = Object.assign(Object.assign({}, config), { usePuppeteer: true, puppeteerTimeout: (config === null || config === void 0 ? void 0 : config.puppeteerTimeout) || 30000, maxRetries: 3, concurrentRequests: (config === null || config === void 0 ? void 0 : config.concurrentRequests) || 3, maxPages: (config === null || config === void 0 ? void 0 : config.maxPages) || 200, maxDepth: (config === null || config === void 0 ? void 0 : config.maxDepth) || 3, requestDelay: (config === null || config === void 0 ? void 0 : config.requestDelay) || 500 // 更合理的请求间隔
-         });
+        const enhancedConfig = {
+            ...config,
+            usePuppeteer: true,
+            puppeteerTimeout: config?.puppeteerTimeout || 30000,
+            maxRetries: 3,
+            concurrentRequests: config?.concurrentRequests || 3,
+            maxPages: config?.maxPages || 200,
+            maxDepth: config?.maxDepth || 3,
+            requestDelay: config?.requestDelay || 500 // 更合理的请求间隔
+        };
         // 爬取网站
         const startTime = Date.now();
-        const results = yield enqueueCrawlerTask(url, companyName, enhancedConfig);
+        const results = await enqueueCrawlerTask(url, companyName, enhancedConfig);
         // 去重
         const uniqueMap2 = new Map();
         results.forEach(page => uniqueMap2.set(page.url, page));
@@ -373,9 +382,9 @@ router.post('/website/direct', (req, res) => __awaiter(void 0, void 0, void 0, f
             data: null
         });
     }
-}));
+});
 // 备用爬取网站路由 - 最强版
-router.post('/website/backup', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/website/backup', async (req, res) => {
     try {
         const { url, companyName, config, forceUsePuppeteer } = req.body;
         if (!url) {
@@ -387,13 +396,23 @@ router.post('/website/backup', (req, res) => __awaiter(void 0, void 0, void 0, f
         }
         console.log(`开始备用爬取网站(最强版): ${url}, 公司: ${companyName || '未指定'}`);
         // 使用最强配置
-        const ultimateConfig = Object.assign(Object.assign({}, config), { usePuppeteer: forceUsePuppeteer === false ? false : true, puppeteerTimeout: (config === null || config === void 0 ? void 0 : config.puppeteerTimeout) || 45000, maxRetries: 5, concurrentRequests: 2, requestDelay: (config === null || config === void 0 ? void 0 : config.requestDelay) || 800, respectRobotsTxt: false, maxPages: (config === null || config === void 0 ? void 0 : config.maxPages) || 300, maxDepth: (config === null || config === void 0 ? void 0 : config.maxDepth) || 4, 
+        const ultimateConfig = {
+            ...config,
+            usePuppeteer: forceUsePuppeteer === false ? false : true,
+            puppeteerTimeout: config?.puppeteerTimeout || 45000,
+            maxRetries: 5,
+            concurrentRequests: 2,
+            requestDelay: config?.requestDelay || 800,
+            respectRobotsTxt: false,
+            maxPages: config?.maxPages || 300,
+            maxDepth: config?.maxDepth || 4,
             // 添加这些配置，确保爬取所有SPA路由
-            ensureCrawlAllSpaRoutes: true, skipDuplicateSpaRoutes: false // 不跳过重复的SPA路由
-         });
+            ensureCrawlAllSpaRoutes: true,
+            skipDuplicateSpaRoutes: false // 不跳过重复的SPA路由
+        };
         // 爬取网站
         const startTime2 = Date.now();
-        const results3 = yield enqueueCrawlerTask(url, companyName, ultimateConfig);
+        const results3 = await enqueueCrawlerTask(url, companyName, ultimateConfig);
         // 去重
         const uniqueMap3 = new Map();
         results3.forEach(page => uniqueMap3.set(page.url, page));
@@ -434,9 +453,9 @@ router.post('/website/backup', (req, res) => __awaiter(void 0, void 0, void 0, f
             data: null
         });
     }
-}));
+});
 // 获取单个页面内容路由
-router.get('/page', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/page', async (req, res) => {
     try {
         const { url } = req.query;
         // 参数验证
@@ -454,7 +473,7 @@ router.get('/page', (req, res) => __awaiter(void 0, void 0, void 0, function* ()
             maxDepth: 0
         };
         // 爬取页面
-        const results = yield WebsiteCrawlerService_1.default.crawl(url, '', config);
+        const results = await WebsiteCrawlerService_1.default.crawl(url, '', config);
         // 返回结果
         if (results.length > 0) {
             res.status(200).json({
@@ -480,10 +499,9 @@ router.get('/page', (req, res) => __awaiter(void 0, void 0, void 0, function* ()
             data: null
         });
     }
-}));
+});
 // 企业360°综合评估路由：分多步提取各节模板数据
-router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c;
+router.post('/enterprise360', async (req, res) => {
     console.log(`enterprise360: 请求开始, body=${JSON.stringify(req.body).slice(0, 100)}`);
     try {
         const { companyName, pages: clientPages } = req.body;
@@ -502,9 +520,9 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
             console.log('enterprise360: 无前端页面列表，开始官网查找并爬取');
             // 未提供页面列表，使用Serper API查找官网并爬取网站内容
             // 使用 Serper API 查找公司官网
-            const searchResp = yield axios_1.default.post(SERPER_API_URL, { q: `${companyName} 官网`, gl: 'cn', hl: 'zh-cn', num: 5 }, { headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000 });
+            const searchResp = await axios_1.default.post(SERPER_API_URL, { q: `${companyName} 官网`, gl: 'cn', hl: 'zh-cn', num: 5 }, { headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000 });
             let websiteUrl = '';
-            if (((_b = (_a = searchResp.data) === null || _a === void 0 ? void 0 : _a.organic) === null || _b === void 0 ? void 0 : _b.length) > 0) {
+            if (searchResp.data?.organic?.length > 0) {
                 const filtered = searchResp.data.organic.filter((r) => {
                     const link = (r.link || '').toLowerCase();
                     return !link.includes('baike.baidu.com') && !link.includes('wikipedia.org') && !link.includes('zhihu.com');
@@ -520,7 +538,7 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
             // 2. 爬取公司网站内容
             console.log(`enterprise360: 开始爬取网站内容: ${websiteUrl}`);
             const config = { maxPages: 50, maxDepth: 3, usePuppeteer: true, puppeteerTimeout: 15000, concurrentRequests: 3 };
-            const rawPages = yield enqueueCrawlerTask(websiteUrl, companyName, config);
+            const rawPages = await enqueueCrawlerTask(websiteUrl, companyName, config);
             const uniqueMap = new Map();
             rawPages.forEach(page => uniqueMap.set(page.url, page));
             pages = Array.from(uniqueMap.values());
@@ -554,7 +572,7 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
         ];
         const combinedFields = sections.map(sec => sec.fields).join(', ');
         const combinedPrompt = `请根据《企业360°综合评估报告》所有章节的模板字段 ${combinedFields}，从以下网页内容中一次性提取完整信息并返回JSON：\n\n${pages.map(p => p.content).join('\n\n')}`;
-        const combinedResp = yield axios_1.default.post('https://api.deepseek.com/v1/chat/completions', {
+        const combinedResp = await axios_1.default.post('https://api.deepseek.com/v1/chat/completions', {
             model: 'deepseek-chat',
             messages: [
                 { role: 'system', content: '你是一位企业分析专家，请一次性提取所有章节字段并以JSON格式返回完整结果，不要额外说明。' },
@@ -571,7 +589,7 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
             results = JSON.parse(combinedResp.data.choices[0].message.content);
             console.log('enterprise360: DeepSeek 全量提取返回成功');
         }
-        catch (_d) {
+        catch {
             results = combinedResp.data.choices[0].message.content;
             console.log('enterprise360: DeepSeek 返回内容非JSON，直接赋值');
         }
@@ -607,12 +625,12 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
             if (isEmpty) {
                 console.log(`enterprise360: 章节 ${sec.key} 数据为空，使用Serper补充信息`);
                 const keywords = searchTermsMap[sec.key] || sec.fields;
-                const serperResp = yield axios_1.default.post(SERPER_API_URL, { q: `${companyName} ${sec.title} ${keywords}`, gl: 'cn', hl: 'zh-cn', num: 5 }, {
+                const serperResp = await axios_1.default.post(SERPER_API_URL, { q: `${companyName} ${sec.title} ${keywords}`, gl: 'cn', hl: 'zh-cn', num: 5 }, {
                     headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000
                 });
-                const extraContent = ((_c = serperResp.data.organic) === null || _c === void 0 ? void 0 : _c.map((r) => r.snippet || '').join('\n')) || '';
+                const extraContent = serperResp.data.organic?.map((r) => r.snippet || '').join('\n') || '';
                 const secPrompt = `请根据"${sec.title}"字段模板 ${sec.fields}，从以下网页内容和补充信息中提取对应字段并返回JSON：\n\n网页内容：${pages.map(p => p.content).join('\n\n')}\n\n补充信息：${extraContent}`;
-                const secResp = yield axios_1.default.post('https://api.deepseek.com/v1/chat/completions', {
+                const secResp = await axios_1.default.post('https://api.deepseek.com/v1/chat/completions', {
                     model: 'deepseek-chat',
                     messages: [
                         { role: 'system', content: `你是一位企业分析专家，请提取${sec.title}字段并以JSON格式返回结果，不要额外说明。` },
@@ -628,7 +646,7 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
                     results[sec.key] = JSON.parse(secResp.data.choices[0].message.content);
                     console.log(`enterprise360: 章节 ${sec.key} 补充提取成功`);
                 }
-                catch (_e) {
+                catch {
                     results[sec.key] = secResp.data.choices[0].message.content;
                     console.log(`enterprise360: 章节 ${sec.key} 补充提取非JSON，直接赋值`);
                 }
@@ -641,5 +659,6 @@ router.post('/enterprise360', (req, res) => __awaiter(void 0, void 0, void 0, fu
         console.error('enterprise360: 运行失败', error);
         return res.status(500).json({ success: false, error: error.message });
     }
-}));
+});
 exports.default = router;
+//# sourceMappingURL=scraperRoutes.js.map

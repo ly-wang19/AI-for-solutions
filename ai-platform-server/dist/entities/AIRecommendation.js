@@ -14,7 +14,6 @@ const typeorm_1 = require("typeorm");
 const Company_1 = require("./Company");
 let AIRecommendation = class AIRecommendation {
 };
-exports.AIRecommendation = AIRecommendation;
 __decorate([
     (0, typeorm_1.PrimaryColumn)({ type: 'varchar', length: 255, nullable: false }),
     __metadata("design:type", String)
@@ -63,6 +62,8 @@ __decorate([
     (0, typeorm_1.UpdateDateColumn)(),
     __metadata("design:type", Date)
 ], AIRecommendation.prototype, "updatedAt", void 0);
-exports.AIRecommendation = AIRecommendation = __decorate([
+AIRecommendation = __decorate([
     (0, typeorm_1.Entity)('ai_recommendations')
 ], AIRecommendation);
+exports.AIRecommendation = AIRecommendation;
+//# sourceMappingURL=AIRecommendation.js.map

@@ -17,8 +17,8 @@ const app = (0, express_1.default)();
 const PORT = process.env.PORT || 3001;
 // 设置允许的前端源
 const allowedOrigins = [
-    'http://localhost:5173', // 本地开发环境
-    'https://enterprise-ai-solution-generator.onrender.com', // Render上的前端应用
+    'http://localhost:5173',
+    'https://enterprise-ai-solution-generator.onrender.com',
     'https://ai-for-solutions.onrender.com',
     'https://ai-platform-api.onrender.com',
     'https://ai-platform-api-wwfq.onrender.com'
@@ -69,3 +69,4 @@ if (require.main === module) {
         console.log(`服务器直接从app.js启动，运行在端口 ${PORT}`);
     });
 }
+//# sourceMappingURL=app.js.map

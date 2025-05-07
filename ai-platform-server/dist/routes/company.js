@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -21,10 +12,10 @@ const companyService = new CompanyService_1.CompanyService();
 const SERPER_API_KEY = process.env.SERPER_API_KEY || 'b27fc0d9f8c15ac9af3af27e0d0968d89c775f5e';
 const SERPER_API_URL = 'https://google.serper.dev/search';
 // 创建或更新公司
-router.post("/", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post("/", async (req, res) => {
     try {
         console.log("接收到的公司数据:", JSON.stringify(req.body, null, 2));
-        const company = yield companyService.findOrCreateCompany(req.body);
+        const company = await companyService.findOrCreateCompany(req.body);
         console.log("保存的公司数据:", JSON.stringify(company, null, 2));
         res.json(company);
     }
@@ -37,11 +28,11 @@ router.post("/", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
             res.status(500).json({ error: "发生未知错误" });
         }
     }
-}));
+});
 // 获取公司信息
-router.get("/:name", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get("/:name", async (req, res) => {
     try {
-        const company = yield companyService.getCompanyByName(req.params.name);
+        const company = await companyService.getCompanyByName(req.params.name);
         if (!company) {
             return res.status(404).json({ error: "未找到公司" });
         }
@@ -55,10 +46,9 @@ router.get("/:name", (req, res) => __awaiter(void 0, void 0, void 0, function* (
             res.status(500).json({ error: "发生未知错误" });
         }
     }
-}));
+});
 // 公司网站识别路由
-router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
+router.post('/company/website', async (req, res) => {
     try {
         const { companyName } = req.body;
         if (!companyName) {
@@ -69,7 +59,7 @@ router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, 
         }
         console.log(`开始查找公司官网: ${companyName}`);
         // 调用Serper API搜索公司官网
-        const response = yield axios_1.default.post(SERPER_API_URL, {
+        const response = await axios_1.default.post(SERPER_API_URL, {
             q: `${companyName} 官网`,
             gl: 'cn',
             hl: 'zh-cn',
@@ -83,11 +73,10 @@ router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, 
         });
         // 提取第一个有效结果的链接作为官网
         let websiteUrl = '';
-        if (((_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.organic) === null || _b === void 0 ? void 0 : _b.length) > 0) {
+        if (response.data?.organic?.length > 0) {
             // 过滤掉百科、知乎等非官网链接
             const filteredResults = response.data.organic.filter((result) => {
-                var _a;
-                const link = ((_a = result.link) === null || _a === void 0 ? void 0 : _a.toLowerCase()) || '';
+                const link = result.link?.toLowerCase() || '';
                 return !link.includes('baike.baidu.com') &&
                     !link.includes('wikipedia.org') &&
                     !link.includes('zhihu.com') &&
@@ -120,5 +109,6 @@ router.post('/company/website', (req, res) => __awaiter(void 0, void 0, void 0, 
             message: error.message
         });
     }
-}));
+});
 exports.default = router;
+//# sourceMappingURL=company.js.map
