@@ -92,9 +92,57 @@ const HomePage = () => {
 
   // 成功案例
   const caseStudies = [
-    { id: 1, company: '农牧股份', industry: '农业养殖', solution: '智能化养殖管理系统', results: '生产效率提升35%，人力成本降低40%' },
-    { id: 2, company: '某制造企业', industry: '智能制造', solution: 'AI质检系统', results: '缺陷检测准确率达99.2%，质检效率提升5倍' },
-    { id: 3, company: '某零售企业', industry: '新零售', solution: '智能供应链预测系统', results: '库存周转率提升28%，缺货率降低60%' }
+    { 
+      id: 1, 
+      company: '云梦山海', 
+      industry: '文化创意', 
+      solution: 'AI驱动的本地文化故事平台', 
+      results: '用户参与度提升50%，内容创作效率提升200%，本地文化传播范围扩大300%',
+      link: 'https://ai-local-chronicles-new0.onrender.com/'
+    },
+    { 
+      id: 2, 
+      company: '库迪咖啡', 
+      industry: '餐饮零售', 
+      solution: '智能咖啡推荐与运营系统', 
+      results: '客单价提升35%，复购率提升45%，运营效率提升60%，客户满意度提升55%',
+      link: 'https://coffee-ai.onrender.com/'
+    },
+    { 
+      id: 3, 
+      company: '游戏分发平台', 
+      industry: '游戏产业', 
+      solution: '智能游戏内容分发系统', 
+      results: '用户获取成本降低40%，游戏分发效率提升80%，用户留存率提升35%',
+      link: 'https://game-content-platform.onrender.com'
+    },
+    { 
+      id: 4, 
+      company: '南宁百货', 
+      industry: '零售百货', 
+      solution: '智能零售运营平台', 
+      results: '销售额提升45%，运营成本降低30%，客户转化率提升50%',
+      link: 'https://nlbh-ai-platform.onrender.com'
+    },
+    { 
+      id: 5, 
+      company: '高泽信息', 
+      industry: '金融服务', 
+      solution: '信用卡销售智能体系统', 
+      results: '销售转化率提升55%，客户获取成本降低40%，销售效率提升200%',
+      link: 'https://sale-agent.onrender.com'
+    },
+    { 
+      id: 6, 
+      company: '逐光医疗科技', 
+      industry: '医疗健康', 
+      solution: 'AI驱动的医疗服务平台', 
+      results: '医生工作效率提升70%，患者满意度提升65%，医疗资源利用率提升45%',
+      links: {
+        doctor: 'https://ai-driven-doctor-station.onrender.com/',
+        patient: 'https://ai-patient-app.onrender.com'
+      }
+    }
   ];
 
   // 如果组件尚未挂载，返回null或者返回一个占位符

@@ -50,7 +50,7 @@ import axios from 'axios';
 import Navigation from './Navigation';
 
 // 环境变量配置
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://ai-platform-api-wwfq.onrender.com';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://ai-platform-api-wwfq.onrender.com:3001';
 const DEEPSEEK_API_KEY = import.meta.env.VITE_DEEPSEEK_API_KEY;
 
 // 工具函数
@@ -99,15 +99,17 @@ const api = {
       const currentYear = new Date().getFullYear();
       const searchQuery = `${query} ${currentYear} 最新数据 最新报告 最新统计`;
       
-      const response = await axios.post<SerperResponse>(`${API_BASE_URL}/api/scrape/serper`, { 
-        q: searchQuery,
-        gl: 'cn',
-        hl: 'zh-cn',
-        num: 10,
-        // 添加时间过滤参数
-        // tbs: 'qdr:m',  // 限制为最近一个月的结果
-        sort: 'date'   // 按日期排序
-      });
+      const response = await axios.post<SerperResponse>(
+        `${API_BASE_URL}/api/scrape/serper`,
+        { 
+          q: searchQuery,
+          gl: 'cn',
+          hl: 'zh-cn',
+          num: 10,
+          sort: 'date'
+        },
+        { timeout: 15000 } // 15秒超时，与后端一致
+      );
 
       // 过滤和处理搜索结果
       const results = response.data.organic || [];
