@@ -34,7 +34,7 @@ echo "确保dist目录存在"
 
 # 运行编译
 echo "运行编译..."
-npx tsc || {
+./node_modules/.bin/tsc || {
   echo "编译失败，尝试使用备用编译配置..."
   # 使用更宽松的配置重试
   cat > tsconfig.temp.json << EOL
@@ -61,7 +61,7 @@ npx tsc || {
 }
 EOL
   mv tsconfig.temp.json tsconfig.json
-  npx tsc
+  ./node_modules/.bin/tsc
 }
 
 # 检查编译结果
