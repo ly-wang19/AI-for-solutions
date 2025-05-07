@@ -172,7 +172,7 @@ export class AISearchService {
                     for (const text of cookieButtonTexts) {
                         try {
                             const xpathExpr = `//button[contains(text(), '${text}')] | //div[contains(text(), '${text}') and @role='button']`;
-                            const buttons = await driver.findElements(By.xpath(xpathExpr));
+                            const buttons: WebElement[] = await driver.findElements(By.xpath(xpathExpr));
                             
                             if (buttons.length > 0) {
                                 console.log(`找到可能的cookie按钮，文本包含: ${text}`);
@@ -216,7 +216,7 @@ export class AISearchService {
                     console.log('检查页面上是否有模态对话框或弹窗...');
                     
                     // 尝试查找常见的模态框元素
-                    const modalElements = await driver.findElements(
+                    const modalElements: WebElement[] = await driver.findElements(
                         By.css('.MuiModal-root, .MuiDialog-root, .modal, [role="dialog"], .MuiBackdrop-root')
                     );
                     
@@ -229,7 +229,7 @@ export class AISearchService {
                         await new Promise(resolve => setTimeout(resolve, 1000));
                         
                         // 尝试方法2：查找并点击关闭按钮
-                        const closeButtons = await driver.findElements(
+                        const closeButtons: WebElement[] = await driver.findElements(
                             By.css('.close-button, .MuiDialogActions-root button, button[aria-label="关闭"], .close, .MuiIconButton-root')
                         );
                         
@@ -285,7 +285,7 @@ export class AISearchService {
                         try {
                             // 首先尝试点击截图中右上角的X按钮
                             const closeButtonXPath = '//*[@data-testid="CloseIcon"] | //button[contains(@class, "MuiButtonBase-root") and contains(@class, "MuiIconButton-root") and .//svg]';
-                            const specificCloseButtons = await driver.findElements(By.xpath(closeButtonXPath));
+                            const specificCloseButtons: WebElement[] = await driver.findElements(By.xpath(closeButtonXPath));
                             
                             if (specificCloseButtons.length > 0) {
                                 for (const button of specificCloseButtons) {
@@ -299,7 +299,7 @@ export class AISearchService {
                                 }
                             } else {
                                 // 查找常规关闭按钮（通常在右上角）
-                                const closeButtons = await driver.findElements(
+                                const closeButtons: WebElement[] = await driver.findElements(
                                     By.css('button.close, .close-button, .MuiIconButton-root, [aria-label="关闭"]')
                                 );
                                 
@@ -342,7 +342,7 @@ export class AISearchService {
                                 if (modalElement) {
                                     const rect = modalElement.getBoundingClientRect();
                                     // 在弹窗右上角区域查找所有元素
-                                    const elements = document.elementsFromPoint(rect.right - 20, rect.top + 20);
+                                    const elements: WebElement[] = document.elementsFromPoint(rect.right - 20, rect.top + 20);
                                     for (const el of elements) {
                                         if (el.tagName === 'BUTTON' || el.tagName === 'DIV' || el.tagName === 'SPAN' || el.tagName === 'SVG') {
                                             el.click();
@@ -364,7 +364,7 @@ export class AISearchService {
                         // 检查登录弹窗是否仍然存在
                         await new Promise(resolve => setTimeout(resolve, 2000));
                         
-                        const loginElements = await driver.findElements(
+                        const loginElements: WebElement[] = await driver.findElements(
                             By.xpath('//*[contains(text(), "微信扫码") or contains(text(), "登录后") or contains(text(), "免费使用")]')
                         );
                         
@@ -384,7 +384,7 @@ export class AISearchService {
                                 await this.scraperService.takeScreenshot('mitata_direct_search');
                                 
                                 // 再次检查登录弹窗
-                                const loginCheck = await driver.findElements(
+                                const loginCheck: WebElement[] = await driver.findElements(
                                     By.xpath('//*[contains(text(), "微信扫码") or contains(text(), "登录后") or contains(text(), "免费使用")]')
                                 );
                                 
@@ -455,7 +455,7 @@ export class AISearchService {
                     for (const xpath of alternativeInputXPaths) {
                         try {
                             console.log(`尝试XPath: ${xpath}`);
-                            const elements = await driver.findElements(By.xpath(xpath));
+                            const elements: WebElement[] = await driver.findElements(By.xpath(xpath));
                             if (elements.length > 0) {
                                 for (const element of elements) {
                                     if (await element.isDisplayed() && await element.isEnabled()) {
@@ -656,20 +656,19 @@ export class AISearchService {
                     }
                     
                     // 获取参考链接
-                    const links = [];
+                    const links: LinkItem[] = [];
                     try {
-                        const linkElements = await driver.findElements(By.xpath(linksXPath));
+                        const linkElements: WebElement[] = await driver.findElements(By.xpath(linksXPath));
                         console.log(`找到 ${linkElements.length} 个链接元素`);
-                        
                         // 获取所有链接
                         for (const linkElement of linkElements) {
                             try {
                                 // 尝试在此元素内查找<a>标签
-                                const anchorElements = await linkElement.findElements(By.css('a'));
+                                const anchorElements: WebElement[] = await linkElement.findElements(By.css('a'));
                                 for (const anchor of anchorElements) {
                                     const href = await anchor.getAttribute('href');
                                     if (href && href.startsWith('http')) {
-                                        links.push(href);
+                                        links.push({ title: href, source: new URL(href).hostname, url: href });
                                         console.log(`找到链接: ${href}`);
                                     }
                                 }
@@ -681,11 +680,11 @@ export class AISearchService {
                         // 备选方案：使用CSS选择器直接获取所有链接
                         console.log('查找链接元素时出错:', e);
                         try {
-                            const fallbackLinks = await driver.findElements(By.css('a[href*="http"]'));
+                            const fallbackLinks: WebElement[] = await driver.findElements(By.css('a[href*="http"]'));
                             for (const link of fallbackLinks) {
                                 const href = await link.getAttribute('href');
                                 if (href && href.startsWith('http')) {
-                                    links.push(href);
+                                    links.push({ title: href, source: new URL(href).hostname, url: href });
                                 }
                             }
                             console.log(`使用备用方法找到 ${links.length} 个链接`);
@@ -722,7 +721,7 @@ export class AISearchService {
                     for (const selector of possibleSelectors) {
                         try {
                             console.log(`尝试查找选择器: ${selector}`);
-                            const elements = await driver.findElements(By.css(selector));
+                            const elements: WebElement[] = await driver.findElements(By.css(selector));
                             if (elements.length > 0) {
                                 console.log(`找到 ${elements.length} 个元素匹配选择器 ${selector}`);
                                 for (let i = 0; i < elements.length; i++) {
@@ -773,7 +772,7 @@ export class AISearchService {
                     let sendButton: WebElement | null = null;
                     for (const selector of possibleButtonSelectors) {
                         try {
-                            const elements = await driver.findElements(By.css(selector));
+                            const elements: WebElement[] = await driver.findElements(By.css(selector));
                             if (elements.length > 0) {
                                 for (let i = 0; i < elements.length; i++) {
                                     const element = elements[i];
@@ -813,12 +812,12 @@ export class AISearchService {
                     const bodyText = await driver.findElement(By.css('body')).getText();
                     
                     // 获取所有链接
-                    const allLinks = await driver.findElements(By.css('a[href*="http"]'));
-                    const links = [];
+                    const allLinks: WebElement[] = await driver.findElements(By.css('a[href*="http"]'));
+                    const links: LinkItem[] = [];
                     for (const link of allLinks) {
                         const href = await link.getAttribute('href');
                         if (href && href.startsWith('http')) {
-                            links.push(href);
+                            links.push({ title: href, source: new URL(href).hostname, url: href });
                         }
                     }
                     
@@ -929,7 +928,7 @@ export class AISearchService {
     private async extractReferences(driver: WebDriver): Promise<LinkItem[]> {
         const links: LinkItem[] = [];
         try {
-          const items = await driver.findElements(SELECTORS.REFERENCE_ITEM);
+          const items: WebElement[] = await driver.findElements(SELECTORS.REFERENCE_ITEM);
           for (const item of items) {
             try {
               const title = await item.findElement(SELECTORS.REFERENCE_TITLE).getText();
@@ -962,7 +961,7 @@ export class AISearchService {
       
     
     // 或直接在参数位置使用类型引用（备用方案）
-    private async extractActualLink(element: import('selenium-webdriver').WebElement): Promise<string> {
+    private async extractActualLink(element: WebElement): Promise<string> {
         try {
             // 尝试从点击处理器中提取真实URL
             const onclick = await element.getAttribute('onclick');
@@ -986,7 +985,7 @@ export class AISearchService {
     private async extractAllLinks(driver: WebDriver): Promise<LinkItem[]> {
         const links: LinkItem[] = [];
         try {
-            const anchors = await driver.findElements(By.css('a[href*="http"]'));
+            const anchors: WebElement[] = await driver.findElements(By.css('a[href*="http"]'));
             for (const anchor of anchors) {
                 try {
                     const href = await anchor.getAttribute('href');
@@ -1076,7 +1075,7 @@ export class AISearchService {
             );
             
             // 获取结果内容
-            const contentElements = await driver.findElements(By.css('.ai-result, .result-content, .content, .search-results, .ai-answer'));
+            const contentElements: WebElement[] = await driver.findElements(By.css('.ai-result, .result-content, .content, .search-results, .ai-answer'));
             let content = '';
             for (const element of contentElements) {
                 const text = await element.getText();
@@ -1085,7 +1084,7 @@ export class AISearchService {
             }
             
             // 获取参考链接
-            const links = await driver.findElements(By.css('.result-url, a[href*="http"]:not([href*="quark.sm.cn"])'));
+            const links: WebElement[] = await driver.findElements(By.css('.result-url, a[href*="http"]:not([href*="quark.sm.cn"])'));
             const linkUrls = await Promise.all(
                 links.map(async link => {
                     try {
@@ -1185,7 +1184,7 @@ export class AISearchService {
     private async handlePossibleModalOrOverlay(driver: WebDriver): Promise<void> {
         try {
             // 尝试查找常见的模态框元素
-            const modalElements = await driver.findElements(
+            const modalElements: WebElement[] = await driver.findElements(
                 By.css('.MuiModal-root, .MuiDialog-root, .modal, [role="dialog"], .MuiBackdrop-root')
             );
             
@@ -1198,7 +1197,7 @@ export class AISearchService {
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 
                 // 尝试方法2：查找并点击关闭按钮
-                const closeButtons = await driver.findElements(
+                const closeButtons: WebElement[] = await driver.findElements(
                     By.css('.close-button, .MuiDialogActions-root button, button[aria-label="关闭"], .close, .MuiIconButton-root')
                 );
                 
