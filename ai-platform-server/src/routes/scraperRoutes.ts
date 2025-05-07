@@ -192,7 +192,7 @@ router.post('/serper', async (req, res) => {
           'X-API-KEY': SERPER_API_KEY,
           'Content-Type': 'application/json'
         },
-        timeout: 15000 // 15秒超时
+        timeout: 30000 // 30秒超时
       }
     );
     
@@ -260,7 +260,7 @@ router.post('/company/website', async (req, res) => {
           'X-API-KEY': SERPER_API_KEY,
           'Content-Type': 'application/json'
         },
-        timeout: 15000 // 15秒超时
+        timeout: 30000 // 30秒超时
       }
     );
     
@@ -600,7 +600,7 @@ router.post('/enterprise360', async (req, res) => {
       const searchResp = await axios.post(
         SERPER_API_URL,
         { q: `${companyName} 官网`, gl: 'cn', hl: 'zh-cn', num: 5 },
-        { headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000 }
+        { headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 30000 }
       );
       let websiteUrl = '';
       if (searchResp.data?.organic?.length > 0) {
@@ -619,7 +619,7 @@ router.post('/enterprise360', async (req, res) => {
 
       // 2. 爬取公司网站内容
       console.log(`enterprise360: 开始爬取网站内容: ${websiteUrl}`);
-      const config = { maxPages: 50, maxDepth: 3, usePuppeteer: true, puppeteerTimeout: 15000, concurrentRequests: 3 };
+      const config = { maxPages: 50, maxDepth: 3, usePuppeteer: true, puppeteerTimeout: 30000, concurrentRequests: 3 };
       const rawPages = await enqueueCrawlerTask(websiteUrl, companyName, config);
       const uniqueMap = new Map<string, PageInfo>();
       rawPages.forEach(page => uniqueMap.set(page.url, page));
@@ -666,7 +666,8 @@ router.post('/enterprise360', async (req, res) => {
       max_tokens: 4000,
       response_format: { type: 'json_object' }
     }, {
-      headers: { 'Authorization': `Bearer ${DEEPSEEK_API_KEY}`, 'Content-Type': 'application/json' }
+      headers: { 'Authorization': `Bearer ${DEEPSEEK_API_KEY}`, 'Content-Type': 'application/json' },
+      timeout: 30000 // 30秒超时
     });
     let results: Record<string, any>;
     try {
@@ -709,7 +710,7 @@ router.post('/enterprise360', async (req, res) => {
         console.log(`enterprise360: 章节 ${sec.key} 数据为空，使用Serper补充信息`);
         const keywords = searchTermsMap[sec.key] || sec.fields;
         const serperResp = await axios.post(SERPER_API_URL, { q: `${companyName} ${sec.title} ${keywords}`, gl: 'cn', hl: 'zh-cn', num: 5 }, {
-          headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 15000
+          headers: { 'X-API-KEY': SERPER_API_KEY, 'Content-Type': 'application/json' }, timeout: 30000
         });
         const extraContent = serperResp.data.organic?.map((r: any) => r.snippet || '').join('\n') || '';
         const secPrompt = `请根据"${sec.title}"字段模板 ${sec.fields}，从以下网页内容和补充信息中提取对应字段并返回JSON：\n\n网页内容：${pages.map(p => p.content).join('\n\n')}\n\n补充信息：${extraContent}`;
@@ -723,7 +724,8 @@ router.post('/enterprise360', async (req, res) => {
           max_tokens: 1200,
           response_format: { type: 'json_object' }
         }, {
-          headers: { 'Authorization': `Bearer ${DEEPSEEK_API_KEY}`, 'Content-Type': 'application/json' }
+          headers: { 'Authorization': `Bearer ${DEEPSEEK_API_KEY}`, 'Content-Type': 'application/json' },
+          timeout: 30000 // 30秒超时
         });
         try {
           results[sec.key] = JSON.parse(secResp.data.choices[0].message.content);
